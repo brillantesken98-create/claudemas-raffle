@@ -425,36 +425,32 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 @keyframes s-spark { 0%,100% { opacity:0; transform:scale(.4); } 40% { opacity:1; transform:none; } }
 @keyframes s-sleigh { from { transform:translateX(-80px); } to { transform:translateX(190px); } }
 @media(prefers-reduced-motion:reduce) {
-  .santa-house *, .santa-house *::after { animation:none !important; }
-  .santa-bubble { transform:none; transition:opacity 150ms ease; }
+  html:not(.motion-ok) .santa-house *, html:not(.motion-ok) .santa-house *::after { animation:none !important; }
+  html:not(.motion-ok) .santa-bubble { transform:none; transition:opacity 150ms ease; }
 }
 @media(max-width:820px) { .santa-house { --gap:15px; aspect-ratio:640/360; } }
 @media(max-width:555px) { .santa-house { --gap:12px; border-radius:22px; } .house-sign { left:3%; font-size:.78rem; } .sign-sub { display:none; } .santa-say { max-width:80%; } .santa-bubble { padding:6px 10px 7px; } .scene-pause { min-height:44px; padding:4px 11px 4px 10px; font-size:.8rem; } }
-@media(prefers-reduced-motion:reduce) { .scene-pause { display:none; } }
-/* First-visit welcome: inserted by script after first paint, removed after it closes */
-.wl { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; overflow:hidden; pointer-events:none; }
-.wl.is-out, .wl.is-out .wl-card { pointer-events:none; }
-.wl-sky { position:absolute; inset:0; pointer-events:none; background:color-mix(in srgb,var(--snow) 55%,transparent); }
-.wl-sky i { position:absolute; top:-40px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:var(--snow); border:1px solid var(--edge); animation:wl-fall var(--d) linear var(--l) infinite; }
-.wl-sky i:nth-child(3n) { background:var(--cream); }
-.wl-sky svg { position:absolute; top:-50px; left:var(--x); width:var(--s); height:var(--s); animation:wl-fall var(--d) linear var(--l) infinite; }
-.wl.is-hidden .wl-sky > * { animation-play-state:paused; }
-/* Snow: constant fall, so linear (loop, exempt from the 300ms UI cap) */
-@keyframes wl-fall { to { transform:translate3d(var(--dx),calc(100lvh + 100px),0) rotate(var(--r)); } }
-.wl-card { position:relative; pointer-events:auto; max-height:100%; overflow:auto; width:min(100%,440px); padding:22px 24px 26px; border:1px solid #e1bfbd; border-radius:30px; background:var(--cream); color:var(--ink); text-align:center; outline:1.5px dashed #d9aaa9; outline-offset:-10px; box-shadow:0 16px 44px #5c35432b; opacity:0; }
-.wl-santa { display:block; width:84px; height:126px; margin:0 auto 6px; overflow:visible; }
-.wl-santa * { transform-box:view-box; }
-.wl .s-arm-f { animation:s-wave 1.4s var(--ease-in-out) 250ms 2 both; }
-.wl-card h2 { color:var(--berry-dark); font-size:clamp(1.9rem,7vw,2.6rem); font-weight:820; letter-spacing:-.045em; }
-.wl-card p { max-width:32ch; margin:10px auto 20px; font-size:1.02rem; line-height:1.42; }
-.wl-card .primary { min-width:min(100%,180px); }
-.wl-draws { list-style:none; margin:-6px auto 20px; padding:0; max-width:34ch; display:grid; gap:8px; text-align:left; font-size:.97rem; line-height:1.35; }
-.wl-draws li { display:grid; grid-template-columns:1fr; gap:1px; align-items:baseline; padding:9px 12px; border-radius:14px; background:var(--rose); }
-.wl-draws strong { color:var(--berry-dark); font-weight:760; white-space:nowrap; }
-.wl-draws .grand { background:var(--mint); }
-.wl-draws .grand strong { color:var(--pine); }
-@media(max-height:560px) { .wl-santa { display:none; } .wl-card { padding:16px 18px 18px; } .wl-draws { gap:4px; margin-bottom:12px; } .wl-draws li { padding:6px 10px; } }
-@media(prefers-reduced-motion:reduce) { .wl *, .wl *::after { animation:none !important; } }
+
+/* Intro: a short automatic title sequence that plays over the already-loaded page, then removes itself */
+.intro { position:fixed; inset:0; z-index:60; overflow:hidden; display:grid; place-items:center; padding:24px; background:color-mix(in srgb,var(--snow) 88%,transparent); color:var(--berry-dark); text-align:center; }
+.intro.is-out { pointer-events:none; }
+.intro-sky { position:absolute; inset:0; pointer-events:none; }
+.intro-sky i { position:absolute; top:-40px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:var(--snow); border:1px solid var(--edge); animation:intro-fall var(--d) linear var(--l) infinite; }
+.intro-sky i:nth-child(3n) { background:var(--cream); }
+.intro-sky svg { position:absolute; top:-50px; left:var(--x); width:var(--s); height:var(--s); animation:intro-fall var(--d) linear var(--l) infinite; }
+.intro.is-hidden .intro-sky > *, .intro.is-hidden .intro-santa * { animation-play-state:paused; }
+@keyframes intro-fall { to { transform:translate3d(var(--dx),calc(100lvh + 100px),0) rotate(var(--r)); } }
+.intro-stage { position:relative; display:grid; justify-items:center; gap:clamp(10px,2vh,18px); max-width:min(92vw,760px); }
+.intro-santa { width:clamp(84px,12vw,128px); height:auto; overflow:visible; }
+.intro-santa * { transform-box:view-box; }
+.intro .s-arm-f { animation:s-wave 1.4s var(--ease-in-out) 900ms 2 both; }
+.intro-title { margin:0; font-size:clamp(2.6rem,9vw,5.6rem); line-height:.95; font-weight:850; letter-spacing:-.045em; text-wrap:balance; }
+.intro-lines { list-style:none; margin:4px 0 0; padding:0; display:grid; gap:10px; justify-items:center; }
+.intro-lines li { padding:8px 18px; border-radius:999px; background:var(--rose); color:var(--berry-dark); font-size:clamp(1rem,2.6vw,1.3rem); font-weight:720; line-height:1.25; }
+.intro-lines .grand { background:var(--mint); color:var(--pine); }
+.intro-skip { position:absolute; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); min-height:44px; padding:6px 14px; border-radius:999px; background:var(--cream); color:var(--berry-dark); font-size:.9rem; font-weight:700; text-decoration:underline; text-decoration-color:#ba929d; text-underline-offset:4px; }
+.intro [data-step] { opacity:0; }
+@media(prefers-reduced-motion:reduce) { html:not(.motion-ok) .intro *, html:not(.motion-ok) .intro *::after { animation:none !important; } }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -585,7 +581,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 <g class="s-hat"><path d="M28 23q1-17 16-18 11 0 15 11l-5 3q-3-6-9-6-7 1-8 10Z" class="h-berry"/><rect x="26" y="20" width="28" height="7" rx="3.5" class="h-cream"/><circle cx="59" cy="18" r="4.5" class="h-cream"/></g></g></g></g></svg></button>
 <div class="santa-say" id="santa-bubble" aria-hidden="true"><div class="santa-bubble" data-show="false"><span class="santa-tail" id="santa-tail"></span><span class="santa-text" id="santa-say"></span></div></div>
 <p class="sr-only" id="santa-live" aria-live="polite"></p>
-<button type="button" class="scene-pause" id="scene-pause" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span>Pause scene</button>
+<button type="button" class="scene-pause" id="scene-pause" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span><span class="pause-label">Pause scene</span></button>
 </figure>
   <div class="draw-layout">
     <header class="draw-summary">
@@ -1862,7 +1858,24 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     let paused = false;
     try { paused = localStorage.getItem(PAUSE_KEY) === '1'; } catch { paused = false; }
     // still = reduced motion or the visitor's Pause scene toggle: one path, Santa stands at the drum and talks.
-    let reduce = mq.matches, still = reduce || paused;
+    // Visitors whose device asks for reduced motion get the still scene by default, plus a "Play animations"
+    // opt-in (remembered in localStorage 'claudemas:motion'); everyone else gets full motion and "Pause scene".
+    const MOTION_KEY = 'claudemas:motion';
+    let optIn = false;
+    try { optIn = localStorage.getItem(MOTION_KEY) === 'on'; } catch { optIn = false; }
+    document.documentElement.classList.toggle('motion-ok', optIn);
+    let reduce = mq.matches && !optIn, still = reduce || paused;
+    const label = pauseBtn?.querySelector('.pause-label');
+    function syncToggle() {
+      if (!pauseBtn) return;
+      if (mq.matches) {
+        if (label) label.textContent = optIn ? 'Stop animations' : 'Play animations';
+        pauseBtn.setAttribute('aria-pressed', String(optIn));
+      } else {
+        if (label) label.textContent = 'Pause scene';
+        pauseBtn.setAttribute('aria-pressed', String(paused));
+      }
+    }
     let x = still ? SPOT.drum : SPOT.desk, at = still ? 'drum' : 'desk', face = 1;
     let width = 0, sw = 0, bw = 0, raf = 0, last = 0, onScreen = !('IntersectionObserver' in window);
     let steps = [], step = null, stepT = 0, mode = 'idle', cut = null, said = null, placed = '', hellos = 0, demoId, current = null, busyTimer = 0, srTimer = 0;
@@ -2042,7 +2055,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
       const was = still;
       still = reduce || paused;
       fig.classList.toggle('is-still', still);
-      pauseBtn?.setAttribute('aria-pressed', String(paused));
+      syncToggle();
       if (was === still) return;
       for (const el of parts) for (const a of el.getAnimations?.() || []) if (!a.animationName) a.cancel();
       if (still) { x = SPOT.drum; at = 'drum'; face = 1; }
@@ -2065,17 +2078,25 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
       plan([{say:line, pose:'wave', ms:1700}, {pose:'', ms:1800}], 'idle');
     });
     pauseBtn?.addEventListener('click', () => {
-      paused = !paused;
-      try { localStorage.setItem(PAUSE_KEY, paused ? '1' : '0'); } catch { /* Remembering is a nicety. */ }
+      if (mq.matches) {
+        optIn = !optIn;
+        try { localStorage.setItem(MOTION_KEY, optIn ? 'on' : 'off'); } catch { /* Remembering is a nicety. */ }
+        document.documentElement.classList.toggle('motion-ok', optIn);
+        if (optIn) paused = false;
+        reduce = !optIn;
+      } else {
+        paused = !paused;
+        try { localStorage.setItem(PAUSE_KEY, paused ? '1' : '0'); } catch { /* Remembering is a nicety. */ }
+      }
       setStill();
     });
     if (!onScreen) new IntersectionObserver(entries => { onScreen = entries[entries.length - 1].isIntersecting; kick(); }).observe(fig);
     document.addEventListener('visibilitychange', kick);
     const measure = () => { width = fig.clientWidth; sw = btn.offsetWidth; if (said) bw = pos.offsetWidth; placed = ''; place(); };
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(fig); else addEventListener('resize', measure);
-    mq.addEventListener?.('change', e => { reduce = e.matches; setStill(); });
+    mq.addEventListener?.('change', e => { reduce = e.matches && !optIn; setStill(); });
     fig.classList.toggle('is-still', still);
-    pauseBtn?.setAttribute('aria-pressed', String(paused));
+    syncToggle();
     measure();
     kick();
     const safe = fn => (...args) => { try { fn(...args); } catch { /* The scene never blocks the raffle. */ } };
@@ -2129,27 +2150,32 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 
 </script>
 <script>
-/* First-visit welcome. Plays once per browser (localStorage 'claudemas:welcomed', set when it closes;
-   without storage it shows once per page load). Add ?welcome=1 to the URL to force it for testing.
-   It is inserted after the first paint so the page's own content paints (and is the LCP) first. */
+/* Intro: a short automatic title sequence (about 6 s) that plays once per browser session over the already-painted
+   page (sessionStorage 'claudemas:intro'), then removes itself. Skip: the "Skip intro" link, any tap or click, or Escape.
+   Add ?intro=1 to the URL to force it for testing. It is inserted after the first paint so the page's own content
+   paints (and is the LCP) first. */
 (() => {
-  const KEY = 'claudemas:welcomed';
+  const KEY = 'claudemas:intro';
   let force = false, seen = false;
-  try { force = new URLSearchParams(location.search).get('welcome') === '1'; } catch {}
-  try { seen = localStorage.getItem(KEY) === '1'; } catch {}
+  try { force = new URLSearchParams(location.search).get('intro') === '1'; } catch {}
+  try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
   if (seen && !force) return;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  let optIn = false;
+  try { optIn = localStorage.getItem('claudemas:motion') === 'on'; } catch {}
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && !optIn;
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'; // --ease-out
+  const EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';  // --ease-expo (openings)
 
-  function show() {
+  function play() {
     const root = document.createElement('div');
-    root.className = 'wl';
+    root.className = 'intro';
+    root.setAttribute('role', 'status');
+    root.setAttribute('aria-live', 'polite');
     const sky = document.createElement('div');
-    sky.className = 'wl-sky';
+    sky.className = 'intro-sky';
     sky.setAttribute('aria-hidden', 'true');
     if (!reduce) {
-      const phone = innerWidth < 600;
-      const dots = phone ? 22 : 54, big = phone ? 4 : 6;
+      const phone = innerWidth < 600, dots = phone ? 22 : 54, big = phone ? 4 : 6;
       const rnd = (a, b) => a + Math.random() * (b - a);
       let html = '';
       for (let i = 0; i < dots + big; i++) {
@@ -2161,88 +2187,79 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
       }
       sky.innerHTML = html;
     }
-    const card = document.createElement('div');
-    card.className = 'wl-card';
-    card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-modal', 'false');
-    card.setAttribute('aria-labelledby', 'wl-title');
-    card.innerHTML = '<h2 id="wl-title">Merry Claudemas!</h2>'
-      + '<p>Pull up a chair by the fire. Hold 500,000 tokens and your wallet gets a ticket automatically.</p>'
-      + '<ul class="wl-draws">'
-      + '<li><strong>Every 10 minutes</strong><span>Santa Claude draws a winner, who gets 20% of the pool</span></li>'
-      + '<li><strong>Every midnight</strong><span>The daily draw</span></li>'
-      + '<li class="grand"><strong>Christmas Eve</strong><span>The Grand Christmas Raffle, Dec 25 at 12:00 AM Manila time</span></li>'
-      + '</ul><button type="button" class="primary">Come in</button>';
-    const santa = document.querySelector('#santa svg');
-    if (santa) {
-      const s = santa.cloneNode(true);
-      s.setAttribute('class', 'wl-santa');
-      card.prepend(s);
+    const stage = document.createElement('div');
+    stage.className = 'intro-stage';
+    stage.innerHTML = '<h2 class="intro-title" data-step>Merry Claudemas!</h2>'
+      + '<ul class="intro-lines">'
+      + '<li data-step>A winner every 10 minutes</li>'
+      + '<li data-step>A daily draw at midnight</li>'
+      + '<li data-step class="grand">The Grand Christmas Raffle · Dec 25</li>'
+      + '</ul>';
+    const santaSrc = document.querySelector('#santa svg');
+    if (santaSrc) {
+      const s = santaSrc.cloneNode(true);
+      s.setAttribute('class', 'intro-santa');
+      s.setAttribute('data-step', '');
+      stage.prepend(s);
     }
-    root.append(sky, card);
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'intro-skip';
+    skip.textContent = 'Skip intro';
+    root.append(sky, stage, skip);
     document.body.append(root);
-    // Seen as soon as it appears, so a quick reload or navigation doesn't show it again.
-    try { localStorage.setItem(KEY, '1'); } catch {}
-    const btn = card.querySelector('button');
-    // No automatic focus: the card is non-modal and closes on its own, so it must not move keyboard or
-    // screen-reader focus. Escape, the button, or a click anywhere closes it.
+    try { sessionStorage.setItem(KEY, '1'); } catch {}
 
-    let timer = 0, left = 3500, startedAt = 0, closing = false, shown = false;
-    const arm = () => { clearTimeout(timer); startedAt = Date.now(); timer = setTimeout(close, left); };
+    const steps = [...stage.querySelectorAll('[data-step]')];
+    const [santa, title, ...lines] = santaSrc ? steps : [null, ...steps];
+    const anims = [];
+    const fadeIn = (el, delay, from) => el && anims.push(el.animate(
+      reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
+      { duration: reduce ? 200 : 800, delay: reduce ? Math.min(delay, 600) : delay, easing: EXPO, fill: 'both' }));
+    // Sequence (a marketing opening, Taste 700–900 ms reveals; one beat per line, 600 ms apart)
+    anims.push(root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 150 : 400, easing: EASE, fill: 'both' }));
+    fadeIn(santa, 200, 'translateX(-60px)');
+    fadeIn(title, 450, 'translateY(28px)');
+    lines.forEach((el, i) => fadeIn(el, 1500 + i * 600, 'translateY(18px)'));
+    const TOTAL = reduce ? 4200 : 6200; // hold so the last line can be read, then leave
+
+    let timer = 0, left = TOTAL, startedAt = Date.now(), done = false;
+    const arm = () => { clearTimeout(timer); startedAt = Date.now(); timer = setTimeout(end, left); };
     const onVis = () => {
       root.classList.toggle('is-hidden', document.hidden);
-      if (!shown || closing) return;
-      if (document.hidden) { clearTimeout(timer); left = Math.max(0, left - (Date.now() - startedAt)); }
-      else arm();
+      for (const a of anims) document.hidden ? a.pause() : a.play();
+      if (done) return;
+      if (document.hidden) { clearTimeout(timer); left = Math.max(0, left - (Date.now() - startedAt)); } else arm();
     };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    const onFocus = (e) => { if (!root.contains(e.target)) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') end(); };
+    const onDown = () => end();
 
-    // Enter: card pops from 0.95 (modal range); the sky fades in. Reduced motion: a 150ms fade only.
-    const inCard = card.animate(reduce
-      ? [{ opacity: 0 }, { opacity: 1 }]
-      : [{ opacity: 0, transform: 'scale(0.95)' }, { opacity: 1, transform: 'none' }],
-      { duration: reduce ? 150 : 280, easing: EASE, fill: 'forwards' });
-    // 400ms: a full-screen decorative layer, softer than a UI fade
-    sky.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 150 : 400, easing: EASE, fill: 'backwards' });
-    inCard.finished.then(() => { if (!closing) { shown = true; if (!document.hidden) arm(); } }, () => {});
-
-    function close() {
-      if (closing) return;
-      closing = true;
+    function end() {
+      if (done) return;
+      done = true;
       clearTimeout(timer);
-      root.classList.add('is-out'); // never blocks the page once leaving
-      document.removeEventListener('pointerdown', onDown, { capture: true });
+      root.classList.add('is-out');
       document.removeEventListener('keydown', onKey);
-      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('pointerdown', onDown, { capture: true });
       document.removeEventListener('visibilitychange', onVis);
-      try { localStorage.setItem(KEY, '1'); } catch {}
       if (root.contains(document.activeElement)) document.getElementById('content')?.focus({ preventScroll: true });
-      // Exit starts from wherever the enter is (interruptible), faster than the enter
-      const cs = getComputedStyle(card);
-      const from = { opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform };
-      inCard.cancel();
-      const out = card.animate(reduce
-        ? [{ opacity: from.opacity }, { opacity: 0 }]
-        : [from, { opacity: 0, transform: 'translateY(-16px) scale(0.98)' }],
-        { duration: reduce ? 150 : 200, easing: EASE, fill: 'forwards' });
-      // Exit faster than the 400ms enter
-      const fade = sky.animate([{ opacity: getComputedStyle(sky).opacity }, { opacity: 0 }],
-        { duration: reduce ? 150 : 240, easing: EASE, fill: 'forwards' });
-      Promise.all([out.finished, fade.finished]).catch(() => {}).then(() => root.remove());
+      const from = getComputedStyle(root).opacity;
+      for (const a of anims) a.cancel();
+      // Exit faster than the enter
+      root.animate([{ opacity: from }, { opacity: 0 }], { duration: reduce ? 150 : 320, easing: EASE, fill: 'forwards' })
+        .finished.catch(() => {}).then(() => root.remove());
     }
 
-    btn.addEventListener('click', close);
-    // Close on any press anywhere, without preventDefault, so the visitor's click still reaches the page.
-    const onDown = () => close();
+    skip.addEventListener('click', end);
+    // Any press skips it; no preventDefault, so the visitor's click still reaches the page.
     document.addEventListener('pointerdown', onDown, { capture: true, once: true });
     document.addEventListener('keydown', onKey);
-    document.addEventListener('focusin', onFocus);
     document.addEventListener('visibilitychange', onVis);
+    arm();
     onVis();
   }
 
-  const start = () => requestAnimationFrame(() => requestAnimationFrame(show));
+  const start = () => requestAnimationFrame(() => requestAnimationFrame(play));
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
 })();
 </script></body></html>

@@ -1,0 +1,49 @@
+# Render Blueprint for CLAUDEMAS RAFFLE: one free Node web service serving the site and the API.
+# Secret values are never stored here: every `sync: false` variable is entered in the Render dashboard.
+services:
+  - type: web
+    name: claudemas-raffle
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    autoDeploy: true
+    domains:
+      - claudemasraffle.fun
+      - www.claudemasraffle.fun
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SITE_URL
+        value: https://claudemasraffle.fun
+      # Database (Neon) and scheduler (Upstash QStash): copy the values from the existing setup.
+      - key: DATABASE_URL
+        sync: false
+      - key: QSTASH_TOKEN
+        sync: false
+      - key: QSTASH_URL
+        sync: false
+      - key: QSTASH_CURRENT_SIGNING_KEY
+        sync: false
+      - key: QSTASH_NEXT_SIGNING_KEY
+        sync: false
+      # Draw trigger secret for manual runs (random value).
+      - key: DRAW_SECRET
+        generateValue: true
+      # Raffle settings: filled in at switch-on.
+      - key: TOKEN_MINT
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false
+      - key: SOLANA_NETWORK
+        value: mainnet-beta
+      - key: MIN_TOKENS
+        sync: false
+      - key: EXCLUDED_WALLETS
+        sync: false
+      - key: PAYOUTS_ENABLED
+        value: "false"
+      # The prize wallet's private key: the owner enters it in the dashboard; never commit or share it.
+      - key: PRIZE_WALLET_SECRET
+        sync: false

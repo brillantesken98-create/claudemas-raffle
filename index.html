@@ -347,6 +347,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 .santa-house .house { position:absolute; inset:0; display:block; width:100%; height:100%; }
 .santa-house svg * { transform-box:view-box; }
 .h-rose { fill:var(--rose); } .h-snow { fill:var(--snow); } .h-cream { fill:var(--cream); } .h-pine { fill:var(--pine); } .h-berry { fill:var(--berry); } .h-bd { fill:var(--berry-dark); } .h-ink { fill:var(--ink); }
+.sign-sub { font-weight:650; }
 .house-sign { position:absolute; left:26.5%; top:clamp(10px,2.4cqw,22px); padding:.32em .85em .36em; border-radius:10px; background:var(--cream); color:var(--berry-dark); font-size:clamp(.8rem,1.9cqw,1.12rem); font-weight:780; line-height:1.2; letter-spacing:-.01em; white-space:nowrap; outline:1.5px dashed #d9aaa9; outline-offset:-4px; }
 .santa { position:absolute; left:0; bottom:2.8cqw; width:max(11cqw,44px); aspect-ratio:80/120; padding:0; border-radius:14px; background:transparent; transform:translateX(521%); }
 .santa svg { display:block; width:100%; height:100%; overflow:visible; }
@@ -428,7 +429,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
   .santa-bubble { transform:none; transition:opacity 150ms ease; }
 }
 @media(max-width:820px) { .santa-house { --gap:15px; aspect-ratio:640/360; } }
-@media(max-width:555px) { .santa-house { --gap:12px; border-radius:22px; } .house-sign { left:3%; font-size:.74rem; } .santa-say { max-width:80%; } .santa-bubble { padding:6px 10px 7px; } .scene-pause { min-height:44px; padding:4px 11px 4px 10px; font-size:.8rem; } }
+@media(max-width:555px) { .santa-house { --gap:12px; border-radius:22px; } .house-sign { left:3%; font-size:.78rem; } .sign-sub { display:none; } .santa-say { max-width:80%; } .santa-bubble { padding:6px 10px 7px; } .scene-pause { min-height:44px; padding:4px 11px 4px 10px; font-size:.8rem; } }
 @media(prefers-reduced-motion:reduce) { .scene-pause { display:none; } }
 </style></head>
 <body>
@@ -547,7 +548,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 <g class="sparks"><g transform="translate(560 166)"><use href="#h-star" class="spark" fill="#e6a857"/></g><g transform="translate(614 154)"><use href="#h-star" class="spark" fill="#fff5e4" style="animation-delay:.08s"/></g><g transform="translate(628 196)"><use href="#h-star" class="spark" fill="#e6a857" style="animation-delay:.16s"/></g><g transform="translate(588 128)"><use href="#h-star" class="spark" fill="#fff5e4" style="animation-delay:.24s"/></g>
 <g class="big"><g transform="translate(470 140)"><use href="#h-star" class="spark" fill="#e6a857" style="animation-delay:.12s"/></g><g transform="translate(530 110)"><use href="#h-star" class="spark" fill="#fff5e4" style="animation-delay:.2s"/></g><g transform="translate(440 180)"><use href="#h-star" class="spark" fill="#99304b" style="animation-delay:.28s"/></g><g transform="translate(620 112)"><use href="#h-star" class="spark" fill="#99304b" style="animation-delay:.04s"/></g></g></g>
 </svg>
-<figcaption class="house-sign" id="house-sign">Santa Claude’s house</figcaption>
+<figcaption class="house-sign" id="house-sign">Merry Claudemas!<span class="sign-sub"> · Santa Claude’s house</span></figcaption>
 <button type="button" class="santa" id="santa" aria-label="Santa Claude. Say hello"><svg viewBox="0 0 80 120" aria-hidden="true" focusable="false"><g class="s-all">
 <g class="s-leg-b"><rect x="30" y="82" width="9" height="21" rx="4" class="h-bd"/><path d="M29 100h10q7 2 8 6t-3 5H29q-3 0-3-3v-5q0-3 3-3Z" fill="#3f2a30"/></g>
 <g class="s-leg-f"><rect x="41" y="82" width="9" height="21" rx="4" class="h-bd"/><path d="M40 100h10q7 2 8 6t-3 5H40q-3 0-3-3v-5q0-3 3-3Z" fill="#3f2a30"/></g>
@@ -1925,11 +1926,15 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
       if (step.run) step.run();
       return true;
     }
+    const GREETING = 'Merry Claudemas!';
+    let greeted = false;
     function idlePlan() {
-      if (still) return [{say:nextLine, ms:9000}, {say:ticketLine, ms:9000}];
+      if (!greeted) { greeted = true; return [{say:GREETING, ms:4200}, {say:'', ms:900}]; }
+      if (still) return [{say:GREETING, ms:6000}, {say:nextLine, ms:9000}, {say:ticketLine, ms:9000}];
       const names = Object.keys(SPOT).filter(n => n !== at);
       const to = names[Math.floor(Math.random() * names.length)];
-      const info = Math.random() < 0.34 ? (Math.random() < 0.5 ? nextLine : ticketLine) : null;
+      const r = Math.random();
+      const info = r < 0.14 ? GREETING : r < 0.3 ? nextLine : r < 0.42 ? ticketLine : null;
       return [{say:'', walk:to}, {say:info || LINES[to], ms:3400}, {say:'', ms:1800 + Math.random() * 2600}];
     }
     function advance(dt) {

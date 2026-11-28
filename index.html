@@ -325,6 +325,25 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
 
 
 .footer-identity{display:grid;gap:2px;line-height:1.25}.site-address{font-size:.8rem}
+/* Live mode (only used when /api/state reports configured:true) */
+.winner-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; margin:2px 0 -6px; }
+.winner-actions .quiet-link,.dialog-actions .quiet-link,.live-change { min-height:44px; }
+.payout-badge { position:relative; display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:2px 10px; border-radius:999px; background:#f3efe6; color:#5f4a3c; font-size:.81rem; font-weight:700; white-space:nowrap; text-decoration:none; }
+.payout-badge[data-status=paid] { background:#dcebdd; color:var(--pine); }
+.payout-badge[data-status=owed],.payout-badge[data-status=sending] { background:#f6e7cf; color:#6a4a1f; }
+.payout-badge[data-status=failed] { background:#fff2ed; color:#7d283c; box-shadow:inset 0 0 0 1px #d5a5a8; }
+a.payout-badge { text-decoration:underline; text-decoration-color:#7fa58f; text-underline-offset:3px; }
+a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
+.live-wallet-form { display:grid; gap:8px; margin-top:12px; }
+.live-wallet-form .secondary { justify-self:start; }
+.live-change { align-self:flex-start; }
+.ledger-row>strong a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-underline-offset:4px; }
+.proof-row { display:grid; gap:2px; padding:11px 0; border-bottom:1px dashed #ddc9c5; }
+.proof-row>span { color:var(--muted); font-size:.86rem; }
+.proof-value { color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.84rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.proof-value a { color:var(--pine); text-underline-offset:3px; }
+.dialog-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:12px; }
+.modal-body .live-wallet-form { margin:0 0 6px; }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -676,6 +695,10 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   let dialogType = null;
   let dialogOpener;
   let currentPage;
+  // Live mode state. Stays off (demo engine runs) unless /api/state answers configured:true.
+  const live = {on:false, s:null, offset:0, wallet:'', info:null, infoError:'', infoLoading:false, infoToken:0,
+    lastDrawId:undefined, recent:[], cutoffPolled:0, polling:false, verifyToken:0, blobUrl:null, searchTimer:0,
+    list:{tier:'all', q:'', items:[], nextBefore:null, total:0, loading:false, error:'', token:0, appended:false}};
 
   function el(tag, value, css) {
     const node = document.createElement(tag);
@@ -773,15 +796,27 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
       winnerFilter.tier = chip.dataset.tier;
       for (const other of document.querySelectorAll('.chip[data-tier]')) other.setAttribute('aria-pressed',String(other === chip));
       shown.winners = 15;
+      if (live.on) { live.list.tier = chip.dataset.tier; loadWinners(false); return; }
       if (state) winners();
     });
   }
   $('winner-search').addEventListener('input',e => {
     winnerFilter.query = e.currentTarget.value;
     shown.winners = 15;
+    if (live.on) {
+      clearTimeout(live.searchTimer);
+      live.searchTimer = setTimeout(() => {
+        const q = winnerFilter.query.trim().slice(0,64);
+        if (q === live.list.q) return;
+        live.list.q = q;
+        loadWinners(false);
+      },300);
+      return;
+    }
     if (state) winners();
   });
   $('more-winners').addEventListener('click',() => {
+    if (live.on) { loadWinners(true); return; }
     const before = shown.winners;
     shown.winners += 15;
     winners();
@@ -869,7 +904,8 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
     ];
     body.replaceChildren(...sections.flatMap(([title,copy]) => [el('h3',title),el('p',copy)]));
   }
-  function showDialog(type,button) {
+  function showDialog(type,button,arg) {
+    if (live.on) { liveDialog(type,button,arg); return; }
     if (!state && type === 'wallet') return;
     dialogType = type;
     dialogOpener = button;
@@ -884,7 +920,10 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   $('close-dialog').addEventListener('click',() => $('dialog').close());
   $('dialog').addEventListener('close',() => {
     dialogType = null;
-    dialogOpener?.focus();
+    live.verifyToken++;
+    if (live.blobUrl) { URL.revokeObjectURL(live.blobUrl); live.blobUrl = null; }
+    if (dialogOpener?.isConnected) dialogOpener.focus();
+    else $('content').focus({preventScroll:true});
   });
   function page(focus) {
     const requested = location.hash.slice(1);
@@ -918,6 +957,18 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   page(false);
   for (const [group,refreshList] of [['tickets',histories],['fees',deposits]]) {
     $('more-' + group).addEventListener('click',e => {
+      if (live.on) {
+        if (group !== 'tickets') return;
+        const before = shown.tickets;
+        shown.tickets += 10;
+        renderTicketsLive();
+        if (e.currentTarget.hidden) {
+          const rows = $('ticket-list').querySelectorAll('li');
+          const target = rows[before] || rows[rows.length - 1];
+          if (target) { target.tabIndex = -1; target.focus(); }
+        }
+        return;
+      }
       shown[group] += 10;
       refreshList();
       if (e.currentTarget.hidden) {
@@ -943,7 +994,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
     finally { activeRequest = null; }
   }
   async function transact(kind,e) {
-    if (!state || activeAction || e.detail > 1) return;
+    if (live.on || !state || activeAction || e.detail > 1) return;
     const expected = state.closesAt;
     const message = kind === 'fee' ? $('fee-feedback') : $('draw-feedback');
     activeAction = true;
@@ -970,12 +1021,651 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   }
   $('preview-draw').addEventListener('click',e => transact('draw',e));
   $('credit').addEventListener('click',e => transact('fee',e));
-  if (!game) { commonError(new Error('The demo engine could not load.')); return; }
-  try { update(game.snapshot()); } catch (err) { commonError(err); }
-  document.addEventListener('visibilitychange',refresh);
-  addEventListener('pageshow',refresh);
-  setInterval(refresh,1000);
-  refresh();
+
+  /* ---------- Live mode: backed by /api/* ---------- */
+  const WALLET_KEY = 'claudemas:wallet';
+  const L_SLOT = 600000, L_HOUR = 6 * L_SLOT, L_DAY = 24 * L_HOUR, L_PHT = 8 * L_HOUR;
+  const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
+  const liveMoney = new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
+  const tokenAmount = new Intl.NumberFormat('en-US',{maximumFractionDigits:6});
+  const count = new Intl.NumberFormat('en-US');
+  const payoutLabels = {paid:'Paid',owed:'Owed',sending:'Sending',failed:'Failed · will retry',none:'No payout'};
+  const isAddr = v => typeof v === 'string' && v.length >= 32 && v.length <= 44 && BASE58.test(v);
+  const isSig = v => typeof v === 'string' && v.length >= 43 && v.length <= 90 && BASE58.test(v);
+  const isHash = v => typeof v === 'string' && v.length > 0 && v.length <= 128 && /^[0-9A-Za-z]+$/.test(v);
+  const num = v => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) ? n : null; };
+  const short = a => typeof a === 'string' ? (a.length > 12 ? a.slice(0,4) + '…' + a.slice(-4) : a) : '—';
+  const plural = (n,one,many) => count.format(n) + ' ' + (n === 1 ? one : many);
+  function solText(l) {
+    const n = num(l);
+    if (n === null) return '—';
+    const v = n / 1e9;
+    if (v > 0 && v < 0.0001) return '<0.0001 SOL';
+    return liveMoney.format(v) + ' SOL';
+  }
+  const preciseSol = l => { const n = num(l); return n === null ? '' : money.format(n / 1e9) + ' SOL'; };
+  function liveNow() { return Date.now() + live.offset; }
+  function boundary(now,length) { return (Math.floor((now + L_PHT) / length) + 1) * length - L_PHT; }
+  function nextChristmas(now) {
+    const year = new Date(now + L_PHT).getUTCFullYear();
+    const c = Date.UTC(year,11,25) - L_PHT;
+    return c > now ? c : Date.UTC(year + 1,11,25) - L_PHT;
+  }
+  function explorer(kind,id) {
+    const net = live.s?.network;
+    const safe = encodeURIComponent(String(id));
+    if (net === 'localnet') {
+      return 'https://explorer.solana.com/' + (kind === 'account' ? 'address' : kind) + '/' + safe + '?cluster=custom&customUrl=http%3A%2F%2F127.0.0.1%3A8899';
+    }
+    const base = 'https://solscan.io/' + kind + '/' + safe;
+    return net === 'devnet' ? base + '?cluster=devnet' : net === 'testnet' ? base + '?cluster=testnet' : base;
+  }
+  function extLink(label,href,css,srExtra) {
+    const a = el('a',label,css);
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.append(el('span',(srExtra || '') + ' (opens in a new tab)','sr-only'));
+    return a;
+  }
+  function readWallet() { try { const v = localStorage.getItem(WALLET_KEY); return isAddr(v) ? v : ''; } catch { return ''; } }
+  function writeWallet(v) { try { if (v) localStorage.setItem(WALLET_KEY,v); else localStorage.removeItem(WALLET_KEY); } catch { /* Not saved in restricted previews. */ } }
+
+  async function getJSON(url,ms = 10000) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(),ms) : 0;
+    try {
+      const res = await fetch(url,{cache:'no-store',credentials:'same-origin',headers:{Accept:'application/json'},signal:ctrl?.signal});
+      let body = null;
+      try { body = await res.json(); } catch { body = null; }
+      if (!res.ok) {
+        const err = new Error(typeof body?.error === 'string' && body.error ? body.error.slice(0,160) : 'The server answered ' + res.status + '.');
+        err.status = res.status;
+        throw err;
+      }
+      if (!body || typeof body !== 'object') throw new Error('The server sent an unreadable answer.');
+      return body;
+    } catch (err) {
+      if (err?.name === 'AbortError') throw new Error('The server took too long to answer.');
+      throw err;
+    } finally { clearTimeout(timer); }
+  }
+
+  function payoutBadge(payout) {
+    if (!payout || typeof payout !== 'object') return null;
+    const status = String(payout.status || '');
+    const label = payoutLabels[status] || 'Payout pending';
+    let badge;
+    if (status === 'paid' && isSig(payout.signature)) {
+      badge = extLink('Paid',explorer('tx',payout.signature),'payout-badge',' · view the transaction');
+      badge.append(el('span',' ↗'));
+      badge.lastChild.setAttribute('aria-hidden','true');
+    } else badge = el('span',label,'payout-badge');
+    if (payoutLabels[status]) badge.dataset.status = status;
+    return badge;
+  }
+  function liveRow(r) {
+    const mine = !!live.wallet && r.winner === live.wallet;
+    const item = el('li',undefined,'winner-row' + (mine ? ' is-you' : ''));
+    const who = el('div',undefined,'winner-who');
+    const name = el('strong',mine ? 'Your wallet' : short(r.winner));
+    if (typeof r.winner === 'string') name.title = r.winner;
+    const tag = el('span',tierName(r.tier),'tier-tag');
+    if (r.tier in tierOrder) tag.dataset.tier = r.tier;
+    who.append(name,tag);
+    const p = num(r.prizeLamports);
+    const prize = el('span',p === null ? 'Prize to confirm' : solText(p),'winner-prize' + (p === null ? ' pending' : ''));
+    if (p !== null) prize.title = preciseSol(p);
+    const meta = el('p',undefined,'winner-meta');
+    const at = num(r.at) ?? num(r.drawId);
+    if (at !== null) {
+      const when = el('time',dateTime(at));
+      when.dateTime = new Date(at).toISOString();
+      meta.append(when,document.createTextNode(' · '));
+    }
+    const idx = num(r.ticketIndex), tickets = num(r.ticketCount);
+    meta.append(el('span','Ticket index ' + (idx === null ? '—' : count.format(idx)),'nowrap'));
+    if (tickets !== null) meta.append(document.createTextNode(' · ' + plural(tickets,'ticket','tickets') + ' in the draw'));
+    const actions = el('div',undefined,'winner-actions');
+    const badge = payoutBadge(r.payout);
+    if (badge) actions.append(badge);
+    const drawId = num(r.drawId);
+    if (drawId !== null) {
+      const verify = el('button','Verify','quiet-link');
+      verify.type = 'button';
+      verify.setAttribute('aria-haspopup','dialog');
+      verify.setAttribute('aria-label','Verify the ' + tierName(r.tier).toLowerCase() + (at !== null ? ' of ' + dateTime(at) : ''));
+      verify.addEventListener('click',e => showDialog('verify',e.currentTarget,drawId));
+      actions.append(verify);
+    }
+    item.append(who,prize,meta,actions);
+    return item;
+  }
+  const validItem = r => r && typeof r === 'object';
+  const itemKey = r => String(r.drawId) + '/' + String(r.tier);
+
+  function firstDrawText() {
+    const next = num(live.s?.nextDrawAt);
+    return next === null ? 'The first winner appears after the next draw.' : 'The first winner is drawn at ' + hour.format(next) + ' PHT.';
+  }
+  async function loadRecent() {
+    try {
+      const d = await getJSON('/api/winners?tier=all&limit=8');
+      const items = Array.isArray(d.items) ? d.items.filter(validItem) : [];
+      const picked = [];
+      for (const r of items) {
+        const last = picked[picked.length - 1];
+        if (picked.length >= 3 && (!last || String(last.drawId) !== String(r.drawId))) break;
+        picked.push(r);
+      }
+      live.recent = picked;
+      renderRecent();
+    } catch (err) {
+      if (!live.recent.length) $('recent-winners').replaceChildren(emptyRow('Recent winners could not load. ' + (err?.message || '')));
+    }
+  }
+  function renderRecent() {
+    $('recent-winners').replaceChildren(...(live.recent.length ? live.recent.map(liveRow) : [emptyRow(firstDrawText())]));
+  }
+  async function loadWinners(append) {
+    const L = live.list;
+    const token = ++L.token;
+    L.loading = true;
+    L.error = '';
+    if (!append) setText($('winner-count'),'Loading winners…');
+    $('more-winners').disabled = true;
+    const params = new URLSearchParams({tier:L.tier,limit:'15'});
+    if (L.q) params.set('q',L.q);
+    if (append && L.nextBefore !== null) params.set('before',String(L.nextBefore));
+    const before = append ? L.items.length : 0;
+    if (L.q && !BASE58.test(L.q)) {
+      // Wallet addresses only use base58 characters, so nothing can match: show the empty state.
+      L.items = []; L.nextBefore = null; L.total = 0; L.loading = false; L.appended = false;
+      $('more-winners').disabled = false;
+      renderWinnersLive();
+      return;
+    }
+    try {
+      const d = await getJSON('/api/winners?' + params.toString());
+      if (token !== L.token) return;
+      const items = Array.isArray(d.items) ? d.items.filter(validItem) : [];
+      if (append) {
+        const seen = new Set(L.items.map(itemKey));
+        L.items = L.items.concat(items.filter(r => !seen.has(itemKey(r))));
+      } else L.items = items;
+      L.appended = append;
+      const nb = num(d.nextBefore);
+      L.nextBefore = nb;
+      L.total = num(d.total) ?? L.items.length;
+    } catch (err) {
+      if (token !== L.token) return;
+      L.error = 'Winners could not load. ' + (err?.message || 'Try again in a moment.');
+    } finally {
+      if (token === L.token) {
+        L.loading = false;
+        $('more-winners').disabled = false;
+        renderWinnersLive();
+        if (append && $('more-winners').hidden) {
+          const target = $('winner-list').children[before] || $('winner-list').lastElementChild;
+          if (target) { target.tabIndex = -1; target.focus(); }
+        }
+      }
+    }
+  }
+  function renderWinnersLive() {
+    const L = live.list;
+    const t = live.s?.totals || {};
+    const summary = [['Prizes paid',count.format(num(t.prizesPaid) ?? 0)],['Paid out',solText(t.paidLamports ?? 0)]];
+    $('winner-summary').replaceChildren(...summary.map(([label,value]) => { const box = el('div'); box.append(el('span',label),el('strong',value)); return box; }));
+    const filtering = !!L.q || L.tier !== 'all';
+    let empty = firstDrawText();
+    if (filtering) empty = L.q ? 'No winners match “' + L.q + '”.' : 'No ' + ({tenMinute:'10-minute',hourly:'hourly',daily:'daily',christmas:'Christmas'}[L.tier] || '') + ' winners yet.';
+    if (L.error && !L.items.length) empty = L.error;
+    $('winner-list').replaceChildren(...(L.items.length ? L.items.map(liveRow) : [emptyRow(empty)]));
+    $('more-winners').hidden = L.nextBefore === null || !L.items.length;
+    let line = '';
+    if (L.error) line = L.error;
+    else if (L.items.length) {
+      const what = filtering ? 'matching winners' : 'winners';
+      line = L.items.length < L.total ? 'Showing ' + count.format(L.items.length) + ' of ' + count.format(L.total) + ' ' + what + '.' : (L.total === 1 ? '1 ' + (filtering ? 'matching winner' : 'winner') : count.format(L.total) + ' ' + what) + ' on record.';
+    }
+    setText($('winner-count'),line);
+  }
+
+  async function loadWallet() {
+    const token = ++live.infoToken;
+    if (!live.wallet) { live.info = null; live.infoError = ''; live.infoLoading = false; renderWalletBits(); return; }
+    live.infoLoading = true;
+    live.infoError = '';
+    renderWalletBits();
+    try {
+      const d = await getJSON('/api/wallet?address=' + encodeURIComponent(live.wallet));
+      if (token !== live.infoToken) return;
+      live.info = d;
+    } catch (err) {
+      if (token !== live.infoToken) return;
+      live.info = null;
+      live.infoError = err?.message || 'This wallet could not be checked.';
+    } finally {
+      if (token === live.infoToken) { live.infoLoading = false; renderWalletBits(); }
+    }
+  }
+  function saveWallet(raw,feedback) {
+    const value = String(raw || '').trim();
+    if (!isAddr(value)) { setText(feedback,'Enter a Solana wallet address (32 to 44 letters and numbers).'); return false; }
+    setText(feedback,'');
+    live.wallet = value;
+    writeWallet(value);
+    loadWallet();
+    renderRecent();
+    renderWinnersLive();
+    return true;
+  }
+  function forgetWallet() {
+    live.wallet = '';
+    writeWallet('');
+    loadWallet();
+    renderRecent();
+    renderWinnersLive();
+  }
+  function walletForm(id,buttonLabel) {
+    const form = el('form',undefined,'live-wallet-form');
+    form.noValidate = true;
+    const label = el('label',undefined,'search-field');
+    const input = el('input');
+    input.id = id;
+    input.name = 'address';
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('autocapitalize','off');
+    input.maxLength = 44;
+    input.placeholder = 'Solana wallet address';
+    label.append(el('span','Wallet address'),input);
+    const submit = el('button',buttonLabel,'secondary');
+    submit.type = 'submit';
+    const feedback = el('p','','feedback');
+    feedback.setAttribute('role','status');
+    form.append(label,submit,feedback);
+    form.addEventListener('submit',e => { e.preventDefault(); if (saveWallet(input.value,feedback)) input.value = ''; });
+    return form;
+  }
+  function eligibilityText() {
+    const min = num(live.s?.minTokens) ?? 1;
+    if (!live.wallet) return 'Enter a wallet address to check it. Hold at least ' + tokenAmount.format(min) + ' tokens to get a ticket.';
+    if (live.infoLoading && !live.info) return 'Checking eligibility…';
+    if (live.infoError) return live.infoError;
+    const i = live.info;
+    if (!i) return 'Checking eligibility…';
+    const bal = num(i.balance);
+    const need = num(i.minTokens) ?? min;
+    if (i.eligibleNow === true) return 'Eligible · ' + (bal === null ? '' : tokenAmount.format(bal) + ' tokens · ') + 'one ticket at each draw';
+    if (i.eligibleNow === false) return 'Not eligible now · ' + (bal === null ? '' : 'holds ' + tokenAmount.format(bal) + ', ') + 'needs ' + tokenAmount.format(need) + ' tokens';
+    return 'Eligibility could not be read right now.';
+  }
+  function renderWalletBits() {
+    const name = $('holder-name');
+    setText(name,live.wallet ? short(live.wallet) : 'No wallet saved');
+    if (live.wallet) name.title = live.wallet; else name.removeAttribute('title');
+    setText($('holder-status'),eligibilityText());
+    $('live-holder-form').hidden = !!live.wallet;
+    $('live-change').hidden = !live.wallet;
+    renderTicketsLive();
+    if (dialogType === 'wallet') walletResults();
+  }
+  function renderTicketsLive() {
+    const total = $('ticket-total'), list = $('ticket-list');
+    $('more-tickets').hidden = true;
+    if (!live.wallet) {
+      setText(total,'Save your wallet address to see its tickets and wins.');
+      setText($('ticket-count'),'');
+      const open = el('button','Check my wallet','secondary');
+      open.type = 'button';
+      open.setAttribute('aria-haspopup','dialog');
+      open.addEventListener('click',e => showDialog('wallet',e.currentTarget));
+      list.replaceChildren(open);
+      return;
+    }
+    const i = live.info;
+    if (!i) {
+      setText(total,live.infoLoading ? 'Checking ' + short(live.wallet) + '…' : (live.infoError || 'This wallet could not be checked.'));
+      list.replaceChildren();
+      return;
+    }
+    const wins = Array.isArray(i.wins) ? i.wins.filter(validItem) : [];
+    const day = num(i.ticketsLast24h) ?? 0, all = num(i.totalTickets) ?? 0;
+    setText(total,short(live.wallet) + ' · ' + plural(day,'ticket','tickets') + ' in the last 24 hours · ' + plural(all,'ticket','tickets') + ' in all · ' + plural(wins.length,'win','wins'));
+    setText($('ticket-count'),all ? ' (' + count.format(all) + ')' : '');
+    if (!wins.length) {
+      list.replaceChildren(note('No wins yet. While this wallet holds at least ' + tokenAmount.format(num(i.minTokens) ?? num(live.s?.minTokens) ?? 1) + ' tokens it gets one ticket at every 10-minute draw.'));
+      return;
+    }
+    const end = Math.min(shown.tickets,wins.length);
+    const ol = el('ol',undefined,'winner-list');
+    ol.setAttribute('aria-label','Wins for this wallet');
+    ol.append(...wins.slice(0,end).map(liveRow));
+    list.replaceChildren(ol);
+    $('more-tickets').hidden = end >= wins.length;
+  }
+  function walletResults() {
+    const body = $('dialog-body');
+    const results = body.querySelector('[data-wallet-results]');
+    if (!results) return;
+    const nodes = [];
+    if (!live.wallet) nodes.push(note('No wallet saved yet. Your address is kept in this browser and only sent to this site to look it up.'));
+    else {
+      const i = live.info;
+      const addressRow = row('Wallet',short(live.wallet));
+      addressRow.lastChild.title = live.wallet;
+      nodes.push(addressRow);
+      if (!i) nodes.push(note(live.infoLoading ? 'Checking eligibility…' : (live.infoError || 'This wallet could not be checked.')));
+      else {
+        const bal = num(i.balance);
+        nodes.push(row('Token balance',bal === null ? 'Unknown' : tokenAmount.format(bal)),
+          row('Eligible now',i.eligibleNow === true ? 'Yes' : i.eligibleNow === false ? 'No' : 'Unknown'),
+          row('Tickets, last 24 hours',count.format(num(i.ticketsLast24h) ?? 0)),
+          row('Tickets in all',count.format(num(i.totalTickets) ?? 0)),
+          row('Wins',count.format(Array.isArray(i.wins) ? i.wins.length : 0)));
+      }
+      const forget = el('button','Forget this wallet','quiet-link');
+      forget.type = 'button';
+      forget.addEventListener('click',() => { forgetWallet(); $('live-wallet-input')?.focus(); });
+      const actions = el('div',undefined,'dialog-actions');
+      actions.append(forget);
+      nodes.push(actions,note('Saved in this browser. Ticket totals count the snapshots kept for the last 30 days.'));
+    }
+    results.replaceChildren(...nodes);
+  }
+  function liveRules() {
+    const s = live.s || {};
+    const min = tokenAmount.format(num(s.minTokens) ?? 1);
+    const shares = s.tierShares || {};
+    const named = [['hourly','hourly'],['daily','daily'],['christmas','Christmas']].filter(([k]) => num(shares[k]) !== null);
+    const tierCopy = named.length
+      ? 'Prize shares, taken from the pool left after the 10-minute prize: ' + named.map(([k,n]) => n + ' ' + num(shares[k]) + '%').join(', ') + '. A draw without a share shows “Prize to confirm”.'
+      : 'Their prize share is not set yet, so these winners show “Prize to confirm”.';
+    return [
+      ['Automatic tickets','At each 10-minute cutoff (:00, :10, :20 and so on), every wallet holding at least ' + min + ' tokens gets one ticket. Token accounts owned by the same wallet count together. The prize wallet, listed project wallets and accounts owned by programs (such as the bonding curve and liquidity pools) are left out.'],
+      ['The prize pool','The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the lamport. The rest carries forward.'],
+      ['Hourly, daily and Christmas draws','At the top of each hour, at midnight and at midnight on December 25 (Manila time), a separate winner is picked for each draw due, from the same tickets as that cutoff. ' + tierCopy],
+      ['Provably fair','The sorted ticket list is saved and hashed before the seed exists. The seed is the hash of the first Solana block after the snapshot. Each pick is sha256(blockhash:snapshotHash:drawId:tier) read as a number, modulo the ticket count. Press Verify on any winner to check it.'],
+      ['Payouts',s.payoutsEnabled === true ? 'Prizes are sent from the prize wallet automatically, and each payout links to its transaction.' : 'Automatic payouts are not switched on yet. Winners are recorded as owed until they are.']
+    ];
+  }
+  function proof(label,value,href) {
+    const item = el('div',undefined,'proof-row');
+    const v = el('span',undefined,'proof-value');
+    if (href) v.append(extLink(value,href)); else v.textContent = value;
+    item.append(el('span',label),v);
+    return item;
+  }
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  async function browserCheck(d,winners) {
+    if (!globalThis.crypto?.subtle || typeof BigInt !== 'function') return 'Your browser cannot run the check here. Use the downloaded tickets with any sha256 tool.';
+    if (!Array.isArray(d.tickets) || !d.tickets.length || !isHash(d.seedBlockhash) || !isHash(d.snapshotHash)) return '';
+    const tickets = d.tickets.map(String);
+    const sorted = tickets.every((t,i) => i === 0 || tickets[i - 1] < t);
+    const hashOk = (await sha256Hex(tickets.join('\n'))) === d.snapshotHash;
+    let picksOk = true;
+    for (const w of winners) {
+      const h = await sha256Hex(d.seedBlockhash + ':' + d.snapshotHash + ':' + String(d.drawId) + ':' + w.tier);
+      const index = Number(BigInt('0x' + h) % BigInt(tickets.length));
+      if (index !== num(w.ticketIndex) || tickets[index] !== w.winner) picksOk = false;
+    }
+    if (sorted && hashOk && picksOk) return 'Checked in your browser: the ticket list matches the snapshot hash, and every winning index and wallet matches the pick.';
+    return 'Checked in your browser: ' + [!sorted && 'the tickets are not sorted', !hashOk && 'the ticket list does not match the snapshot hash', !picksOk && 'a winning index does not match'].filter(Boolean).join(', ') + '.';
+  }
+  async function verifyContents(drawId) {
+    const body = $('dialog-body');
+    const token = ++live.verifyToken;
+    const status = note('Loading the proof for this draw…');
+    status.setAttribute('role','status');
+    body.replaceChildren(status);
+    let d;
+    try { d = await getJSON('/api/verify?drawId=' + encodeURIComponent(String(drawId))); }
+    catch (err) { if (token === live.verifyToken) setText(status,'The proof could not load. ' + (err?.message || '')); return; }
+    if (token !== live.verifyToken) return;
+    const nodes = [];
+    const at = num(d.drawId) ?? drawId;
+    nodes.push(proof('Draw',dateTime(at) + ' · ID ' + String(at)));
+    if (typeof d.network === 'string') nodes.push(proof('Network',d.network));
+    const snapSlot = num(d.snapshotSlot), seedSlot = num(d.seedSlot);
+    nodes.push(proof('Snapshot slot',snapSlot === null ? '—' : count.format(snapSlot)));
+    nodes.push(proof('Snapshot hash (sha256 of the sorted tickets)',isHash(d.snapshotHash) ? d.snapshotHash : '—'));
+    const tc = num(d.ticketCount);
+    nodes.push(proof('Tickets in the draw',tc === null ? '—' : count.format(tc)));
+    const commitSlot = num(d.commitSlot);
+    if (commitSlot !== null) nodes.push(proof('Commit slot (chain tip after snapshot)',count.format(commitSlot),null));
+    nodes.push(proof('Seed block slot',seedSlot === null ? 'Not chosen yet' : count.format(seedSlot),seedSlot === null ? null : explorer('block',seedSlot)));
+    nodes.push(proof('Seed blockhash',isHash(d.seedBlockhash) ? d.seedBlockhash : '—'));
+    const winners = Array.isArray(d.winners) ? d.winners.filter(validItem) : [];
+    for (const w of winners) {
+      const p = num(w.prizeLamports);
+      const idx = num(w.ticketIndex);
+      const item = proof(tierName(w.tier) + ' · winning index ' + (idx === null ? '—' : count.format(idx)),typeof w.winner === 'string' ? w.winner : '—');
+      item.append(el('span',p === null ? 'Prize to confirm' : 'Prize ' + solText(p),'micro'));
+      nodes.push(item);
+    }
+    if (!winners.length) nodes.push(note('No eligible tickets at this cutoff, so there was no winner. The pool carried forward.'));
+    nodes.push(el('h3','How to check it'),el('p',typeof d.method === 'string' && d.method ? d.method.slice(0,400) : 'sha256(`${blockhash}:${snapshotHash}:${drawId}:${tier}`) mod ticketCount over tickets sorted ascending'));
+    const actions = el('div',undefined,'dialog-actions');
+    const check = note('');
+    check.setAttribute('role','status');
+    if (Array.isArray(d.tickets)) {
+      const blob = new Blob([JSON.stringify({drawId:d.drawId,network:d.network,mint:d.mint,snapshotSlot:d.snapshotSlot,snapshotHash:d.snapshotHash,ticketCount:d.ticketCount,commitSlot:d.commitSlot,seedSlot:d.seedSlot,seedBlockhash:d.seedBlockhash,winners,method:d.method,tickets:d.tickets},null,2)],{type:'application/json'});
+      if (live.blobUrl) URL.revokeObjectURL(live.blobUrl);
+      live.blobUrl = URL.createObjectURL(blob);
+      const dl = el('a','Download tickets (JSON)','quiet-link');
+      dl.href = live.blobUrl;
+      dl.download = 'claudemas-draw-' + String(at).replace(/[^0-9]/g,'') + '-tickets.json';
+      actions.append(dl);
+    } else nodes.push(note('The full ticket list is kept for 30 days. This draw’s list is no longer stored; its hash and count above still stand.'));
+    nodes.push(actions,check);
+    body.replaceChildren(...nodes);
+    try { const msg = await browserCheck(d,winners); if (token === live.verifyToken) setText(check,msg); }
+    catch { if (token === live.verifyToken) setText(check,'The in-browser check could not run.'); }
+  }
+  function liveDialog(type,button,arg) {
+    dialogType = type;
+    dialogOpener = button;
+    const titles = {rules:'Draw rules',wallet:'Check my wallet',verify:'Verify draw'};
+    setText($('dialog-title'),titles[type] || 'Details');
+    $('dialog-art').setAttribute('href',type === 'wallet' ? '#pl-gift' : '#pl-wreath');
+    const body = $('dialog-body');
+    let focusTarget = $('close-dialog');
+    if (type === 'rules') body.replaceChildren(...liveRules().flatMap(([title,copy]) => [el('h3',title),el('p',copy)]));
+    else if (type === 'wallet') {
+      const form = walletForm('live-wallet-input',live.wallet ? 'Save and check' : 'Check wallet');
+      const results = el('div');
+      results.dataset.walletResults = '';
+      body.replaceChildren(form,results);
+      walletResults();
+      focusTarget = form.querySelector('input');
+    } else if (type === 'verify') verifyContents(arg);
+    if (!$('dialog').open) $('dialog').showModal();
+    focusTarget.focus();
+  }
+
+  function renderState() {
+    const s = live.s;
+    const pool = num(s.poolLamports) ?? 0;
+    const poolSol = pool / 1e9;
+    const hero = document.querySelector('[data-sol]');
+    const text = poolSol > 0 && poolSol < 0.0001 ? '<0.0001' : heroMoney.format(poolSol);
+    setText(hero,text);
+    hero.classList.toggle('small-amount',hero.textContent.length > 5);
+    hero.title = preciseSol(pool);
+    setText($('prize-now'),solText(Math.floor(pool / 5)));
+    const next = num(s.nextDrawAt);
+    setText($('next-time'),next === null ? '—' : hour.format(next) + ' PHT');
+    if (next !== null) $('next-time').dateTime = new Date(next).toISOString();
+    const last = s.lastDraw && typeof s.lastDraw === 'object' ? s.lastDraw : null;
+    if (!last) {
+      setText($('latest-winner'),'First winner pending');
+      setText($('latest-detail'),'The winner appears here after the draw.');
+    } else if (!last.winner) {
+      setText($('latest-winner'),'No eligible tickets last draw');
+      setText($('latest-detail'),'The pool carried forward.');
+    } else {
+      const mine = live.wallet && last.winner === live.wallet;
+      setText($('latest-winner'),'Latest winner · ' + (mine ? 'Your wallet' : short(last.winner)));
+      $('latest-winner').title = String(last.winner);
+      const tc = num(last.ticketCount);
+      const status = payoutLabels[last.status] ? ' · ' + payoutLabels[last.status] : '';
+      setText($('latest-detail'),solText(last.prizeLamports) + status + (tc === null ? '' : ' · ' + plural(tc,'ticket','tickets') + ' in the draw'));
+    }
+    calendarLive();
+    poolLive();
+    const net = s.network === 'devnet' || s.network === 'localnet' || s.network === 'testnet' ? ' ' + s.network : '';
+    setText(document.querySelector('.footer-identity > span'),'Live on Solana' + net);
+    if (!live.list.loading) renderWinnersLive();
+    if (dialogType === 'wallet') walletResults();
+    tick();
+  }
+  function calendarLive() {
+    const s = live.s;
+    const now = liveNow();
+    const shares = s.tierShares || {};
+    const sched = {tenMinute:num(s.nextDrawAt) ?? boundary(now,L_SLOT),hourly:boundary(now,L_HOUR),daily:boundary(now,L_DAY),christmas:nextChristmas(now)};
+    const cards = tiers.map(tier => {
+      const item = el('article',undefined,'tier-row');
+      const at = sched[tier.id];
+      const head = el('div',undefined,'tier-head');
+      const stamp = el('time',tier.id === 'christmas' || tier.id === 'daily' ? date.format(at) + ' · ' + hour.format(at) : hour.format(at));
+      stamp.dateTime = new Date(at).toISOString();
+      head.append(el('h3',tier.name),stamp);
+      item.append(head,note(tier.rule));
+      if (tier.id !== 'tenMinute') {
+        const pct = num(shares[tier.id]);
+        item.append(note(pct === null ? 'Prize to confirm' : pct + '% of the pool left after the 10-minute prize'));
+      }
+      return item;
+    });
+    $('tier-list').replaceChildren(...cards);
+  }
+  function poolLive() {
+    const s = live.s;
+    const t = s.totals || {};
+    const set = (id,value) => setText($(id),value);
+    set('lp-pool',solText(s.poolLamports));
+    set('lp-paid',solText(t.paidLamports ?? 0));
+    set('lp-prizes',count.format(num(t.prizesPaid) ?? 0));
+    set('lp-owed',solText(t.owedLamports ?? 0));
+    set('lp-reserve',solText(s.reserveLamports));
+    set('lp-min',tokenAmount.format(num(s.minTokens) ?? 1) + ' tokens');
+    set('lp-payouts',s.payoutsEnabled === true ? 'Sent automatically' : 'Recorded as owed for now');
+    const wallet = $('lp-wallet');
+    const key = String(s.prizeWallet) + '|' + s.network;
+    if (wallet.dataset.key !== key) {
+      wallet.dataset.key = key;
+      wallet.replaceChildren(isAddr(s.prizeWallet) ? extLink(short(s.prizeWallet),explorer('account',s.prizeWallet),undefined,' · prize wallet ' + s.prizeWallet + ' on the explorer') : document.createTextNode('Not set yet'));
+    }
+    const mint = $('lp-mint');
+    const mkey = String(s.mint) + '|' + s.network;
+    if (mint.dataset.key !== mkey) {
+      mint.dataset.key = mkey;
+      mint.replaceChildren(isAddr(s.mint) ? extLink(short(s.mint),explorer('account',s.mint),undefined,' · token mint ' + s.mint + ' on the explorer') : document.createTextNode('—'));
+    }
+  }
+  function tick() {
+    if (!live.s) return;
+    const next = num(live.s.nextDrawAt);
+    if (next === null) { setText($('countdown'),''); return; }
+    const left = next - liveNow();
+    const seconds = Math.max(0,Math.ceil(left / 1000));
+    setText($('countdown'),String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0'));
+    // Draws need ~30–90 s to wait for the seed block; check back soon after the cutoff.
+    if (left <= -8000 && live.cutoffPolled !== next) { live.cutoffPolled = next; poll(); }
+  }
+  function applyState(s) {
+    live.s = s;
+    const server = num(s.serverTime);
+    if (server !== null) {
+      // The response may be CDN-cached for a few seconds, so only correct a real clock skew.
+      const skew = server - Date.now();
+      live.offset = Math.abs(skew) > 15000 ? skew : 0;
+    }
+    const lastId = s.lastDraw && typeof s.lastDraw === 'object' ? String(s.lastDraw.drawId) : null;
+    const changed = live.lastDrawId !== undefined && lastId !== live.lastDrawId;
+    live.lastDrawId = lastId;
+    renderState();
+    if (changed) {
+      loadRecent();
+      if (!live.list.appended && !live.list.loading) loadWinners(false);
+      if (live.wallet) loadWallet();
+    }
+  }
+  async function poll() {
+    if (live.polling || document.hidden) return;
+    live.polling = true;
+    try {
+      const s = await getJSON('/api/state');
+      if (s.configured !== true) throw new Error('Live draws are paused right now.');
+      applyState(s);
+      $('error-banner').hidden = true;
+    } catch (err) {
+      commonError(new Error((err?.message || 'Live data could not refresh.') + ' Showing the last data received; retrying every 15 seconds.'));
+    } finally { live.polling = false; }
+  }
+  function startLive(s) {
+    live.on = true;
+    live.wallet = readWallet();
+    document.documentElement.dataset.mode = 'live';
+    setText($('wallet-open'),'Check my wallet');
+    $('preview-draw').hidden = true;
+    setText($('draw-feedback'),'');
+    setText(document.querySelector('.holder-stub .stub-label'),'Your wallet');
+    const form = walletForm('live-holder-input','Check wallet');
+    form.id = 'live-holder-form';
+    const change = el('button','Change wallet','quiet-link live-change');
+    change.id = 'live-change';
+    change.type = 'button';
+    change.setAttribute('aria-haspopup','dialog');
+    change.addEventListener('click',e => showDialog('wallet',e.currentTarget));
+    document.querySelector('.holder-stub').after(form,change);
+    $('winner-search').placeholder = 'Part of a wallet address';
+    setText(document.querySelector('.tier-note'),'Times are shown in Manila time. Hourly, daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.');
+    setText(document.querySelector('#winners .detail-head p'),'Every winner, newest first. Each draw picks one ticket from that cutoff’s holder snapshot, seeded by the first Solana block after it. Press Verify on any row to check the pick yourself.');
+    setText(document.querySelector('#pool .detail-head p'),'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.');
+    for (const old of document.querySelectorAll('#pool > .ledger-row, #pool > details')) old.hidden = true;
+    const box = el('div');
+    box.id = 'live-pool';
+    const rows = [['Available pool','lp-pool'],['Total paid out','lp-paid'],['Prizes paid','lp-prizes'],['Owed to winners (recorded, not yet sent)','lp-owed'],['Reserve kept for network fees','lp-reserve'],['Prize wallet','lp-wallet'],['Token mint','lp-mint'],['Minimum to enter','lp-min'],['Payouts','lp-payouts']];
+    for (const [label,id] of rows) { const r = row(label,'—'); r.lastChild.id = id; box.append(r); }
+    box.append(el('p','Left out of every draw: the prize wallet itself, listed project wallets, and accounts owned by programs rather than people (such as the bonding curve and liquidity pools). Token accounts owned by one wallet count as one ticket.','micro tier-note'));
+    document.querySelector('#pool .detail-head').after(box);
+    applyState(s);
+    renderWalletBits();
+    loadRecent();
+    loadWinners(false);
+    loadWallet();
+    setInterval(tick,1000);
+    setInterval(poll,15000);
+    document.addEventListener('visibilitychange',() => { if (!document.hidden) poll(); });
+  }
+
+  function startDemo() {
+    if (!game) { commonError(new Error('The demo engine could not load.')); return; }
+    try { update(game.snapshot()); } catch (err) { commonError(err); }
+    document.addEventListener('visibilitychange',refresh);
+    addEventListener('pageshow',refresh);
+    setInterval(refresh,1000);
+    refresh();
+  }
+  (async () => {
+    let s = null;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try { s = await getJSON('/api/state',6000); } catch { s = null; }
+    }
+    if (s && s.configured === true) {
+      try { startLive(s); return; }
+      catch (err) { live.on = false; commonError(new Error('Live mode could not start. ' + (err?.message || ''))); return; }
+    }
+    startDemo();
+  })();
 })();
 
 </script></body></html>

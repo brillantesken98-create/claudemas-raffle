@@ -1,3 +1,7 @@
 .git
 .taste-skill
 .gitignore
+.env*
+node_modules
+test
+scripts

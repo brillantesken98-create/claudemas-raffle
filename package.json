@@ -1,0 +1,19 @@
+{
+  "name": "claudemas-raffle",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "draw:local": "node --env-file=.env.local scripts/run-draw.mjs",
+    "schedule": "node --env-file=.env.local scripts/schedule.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "@solana/web3.js": "1.99.0",
+    "@upstash/qstash": "2.13.0",
+    "bs58": "6.0.0"
+  }
+}

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff5ed"><meta name="description" content="CLAUDEMAS RAFFLE: every holder wallet gets an automatic ticket each 10 minutes, with hourly, daily and Christmas draws and a public list of every winner. Play-money preview."><title>CLAUDEMAS RAFFLE · Holder draws</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff5ed"><meta name="description" content="CLAUDEMAS RAFFLE play-money demo: every holder wallet gets an automatic ticket each 10 minutes, with hourly, daily and Christmas draws and a list of every demo winner."><title>CLAUDEMAS RAFFLE · Holder draws</title>
 <link rel="canonical" href="https://christmasraffle.fun/">
 <meta property="og:site_name" content="CLAUDEMAS RAFFLE">
 <meta property="og:title" content="CLAUDEMAS RAFFLE · Holder draws">
 <meta property="og:url" content="https://christmasraffle.fun/">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Automatic holder tickets every 10 minutes, hourly, daily and Christmas draws, and a public list of every winner.">
+<meta property="og:description" content="Play-money demo: automatic holder tickets every 10 minutes, hourly, daily and Christmas draws, and a list of every demo winner.">
 <meta property="og:image" content="https://christmasraffle.fun/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -280,7 +280,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
 .winner-meta { grid-column:1/-1; margin:0; color:var(--muted); font-size:.87rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 .winner-meta .nowrap { white-space:nowrap; }
 .winner-empty { padding:14px 0 4px; color:var(--muted); font-size:.95rem; }
-.winner-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:0 0 18px; }
+.winner-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 18px; }
 .winner-summary div { padding:12px 14px; background:#f3efe6; border-radius:17px; }
 .winner-summary span { display:block; color:var(--muted); font-size:.84rem; }
 .winner-summary strong { display:block; color:var(--pine); font-size:1.2rem; font-weight:760; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
@@ -289,7 +289,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
 .chip { min-height:44px; padding:6px 15px; border-radius:22px; background:#f3e3e3; color:#6d4d59; font-size:.94rem; font-weight:650; transition:background-color 150ms ease,color 150ms ease; }
 .chip[aria-pressed=true] { background:var(--pine); color:#fffaf6; }
 .search-field { display:grid; gap:5px; font-size:.9rem; font-weight:650; color:var(--ink); }
-.search-field input { width:100%; min-height:46px; padding:10px 14px; border:1px solid #d9c3c0; border-radius:14px; background:#fffdf9; color:var(--ink); font:inherit; font-size:max(16px,1rem); font-weight:500; caret-color:var(--berry); }
+.search-field input { width:100%; min-height:46px; padding:10px 14px; border:1px solid #9d7f86; border-radius:14px; background:#fffdf9; color:var(--ink); font:inherit; font-size:max(16px,1rem); font-weight:500; caret-color:var(--berry); }
 .search-field input:focus-visible { outline:3px solid #a13459; outline-offset:2px; }
 .winner-count { margin:10px 0 0; }
 .winner-count:empty { display:none; }
@@ -299,8 +299,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   .chip:hover:not([aria-pressed=true]) { background:#ecd3d7; color:var(--berry-dark); }
 }
 @media(max-width:555px) {
-  .winner-summary { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-  .winner-summary div:nth-child(2) { grid-column:1/-1; order:-1; }
+  .winner-summary { grid-template-columns:minmax(0,1fr); }
   .winner-row { padding:12px 13px; }
   .recent-card { padding:16px 18px; }
 }
@@ -439,7 +438,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   <p class="tickets-foot"><button type="button" class="quiet-link" data-view="winners">See every winner</button></p>
 </section>
 <section class="view detail winners-view" id="winners" aria-labelledby="winners-title" hidden>
-  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-wreath"/></svg><h1 id="winners-title">Winners</h1></div><p>Every prize recipient, newest first. Each draw picks one ticket at random from that cutoff’s holder tickets.</p></div>
+  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-wreath"/></svg><h1 id="winners-title">Winners</h1></div><p>Every winner, newest first. Each draw picks one ticket at random from that cutoff’s holder tickets. 10-minute winners get 20% of the pool; hourly, daily and Christmas picks are previews until their prizes are set.</p></div>
   <div class="winner-summary" id="winner-summary"></div>
   <div class="winner-tools">
     <div class="filter-row" role="group" aria-label="Show winners from">
@@ -724,7 +723,7 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
   function recipients() {
     const list = [];
     for (const d of state.draws) {
-      const rows = [{key:d.id + '/tenMinute',tier:'tenMinute',at:d.at,winnerId:d.winnerId,name:d.winnerName,ticketId:d.winnerTicketId,prize:d.paidSol,holders:d.holderCount}];
+      const rows = [{key:d.id + '/tenMinute',tier:'tenMinute',at:d.at,winnerId:d.winnerId,name:d.winnerName,ticketId:d.winnerTicketId,prize:d.paidSol,holders:d.holderCount,opening:d.openingSol,carry:d.carrySol}];
       for (const r of d.tierResults || []) {
         rows.push({key:d.id + '/' + r.tier,tier:r.tier,at:d.at,winnerId:r.winnerId,name:r.winnerName,ticketId:r.winnerTicketId,prize:r.paidSol,holders:d.holderCount});
       }
@@ -741,12 +740,13 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
     tag.dataset.tier = r.tier;
     who.append(el('strong',winnerName(r.winnerId,r.name)),tag);
     const booked = typeof r.prize === 'number';
-    const prize = el('span',booked ? sol(r.prize) : 'Prize to confirm','winner-prize' + (booked ? '' : ' pending'));
+    const prize = el('span',booked ? sol(r.prize) : 'Preview · prize not set','winner-prize' + (booked ? '' : ' pending'));
     const when = el('time',dateTime(r.at));
     when.dateTime = new Date(r.at).toISOString();
     const meta = el('p',undefined,'winner-meta');
     meta.append(when,document.createTextNode(' · '),el('span','Ticket ' + r.ticketId,'nowrap'),document.createTextNode(' · ' + r.holders + (r.holders === 1 ? ' ticket' : ' tickets') + ' in the draw'));
     item.append(who,prize,meta);
+    if (typeof r.opening === 'number') item.append(el('p','Pool at close ' + sol(r.opening) + ' · Carried forward ' + sol(r.carry),'winner-meta'));
     return item;
   }
   function emptyRow(copy) { return el('li',copy,'winner-empty'); }
@@ -754,14 +754,14 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
     const all = recipients();
     const firstAt = 'The first winner is drawn at ' + hour.format(state.closesAt) + ' PHT.';
     $('recent-winners').replaceChildren(...(all.length ? all.slice(0,3).map(winnerRow) : [emptyRow(firstAt)]));
-    const summary = [['Prizes awarded',String(all.length)],['Paid out',sol(state.totalPaidSol)],['Draws held',String(state.completed)]];
+    const summary = [['Prizes paid',String(state.completed)],['Paid out',sol(state.totalPaidSol)]];
     $('winner-summary').replaceChildren(...summary.map(([label,value]) => { const box = el('div'); box.append(el('span',label),el('strong',value)); return box; }));
     const q = winnerFilter.query.trim().toLowerCase();
     const matches = all.filter(r => (winnerFilter.tier === 'all' || r.tier === winnerFilter.tier) &&
       (!q || winnerName(r.winnerId,r.name).toLowerCase().includes(q) || r.ticketId.toLowerCase().includes(q)));
     const end = Math.min(shown.winners,matches.length);
     let empty = firstAt;
-    if (all.length && !matches.length) empty = q ? 'No winners match “' + winnerFilter.query.trim() + '”.' : 'No ' + tierName(winnerFilter.tier).toLowerCase() + ' winners yet.';
+    if (all.length && !matches.length) empty = q ? 'No winners match “' + winnerFilter.query.trim() + '”.' : 'No ' + ({tenMinute:'10-minute',hourly:'hourly',daily:'daily',christmas:'Christmas'}[winnerFilter.tier]) + ' winners yet.';
     $('winner-list').replaceChildren(...(end ? matches.slice(0,end).map(winnerRow) : [emptyRow(empty)]));
     $('more-winners').hidden = end >= matches.length;
     const filtering = q || winnerFilter.tier !== 'all';

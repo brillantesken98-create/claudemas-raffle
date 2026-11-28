@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#9adfe9"><meta name="description" content="CLAUDEMAS RAFFLE play-money demo: every holder wallet gets an automatic ticket each 10 minutes, with hourly, daily and Christmas draws and a list of every demo winner."><title>CLAUDEMAS RAFFLE · Holder draws</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#63d0f7"><meta name="description" content="CLAUDEMAS RAFFLE play-money demo: every holder wallet gets an automatic ticket each 10 minutes, with hourly, daily and Christmas draws and a list of every demo winner."><title>CLAUDEMAS RAFFLE · Holder draws</title>
 <link rel="canonical" href="https://claudemasraffle.fun/">
 <meta property="og:site_name" content="CLAUDEMAS RAFFLE">
 <meta property="og:title" content="CLAUDEMAS RAFFLE · Holder draws">
@@ -18,559 +18,582 @@
   --cream: #fff8ea;
   --mint: #e8f7ec;
   --pine: #2f7a5d;
-  --berry: #d9413f;
+  --green: #3fa34d;
+  --leaf: #57b865;
+  --berry: #e8423f;
   --berry-ui: #cf3836;
   --berry-dark: #b3282d;
-  --ink: #3a1f26;
+  --ink: #2a1215;
   --muted: #5d4a50;
   --edge: #ecd5cd;
   --rose: #ffe1dc;
-  --sky: #9adfe9;
-  --yellow: #f4b942;
+  --sky: #63d0f7;
+  --sky-deep: #124e6e;
+  --ice: #d9f0fb;
+  --yellow: #f6c443;
   --butter: #ffe7b0;
   --pink: #f29a9a;
   --wood: #c7773f;
   --wood-dark: #a5633a;
   --boot: #4a2c33;
-  --skin: #fbd9c4;
-  --line: #6b2430;
+  --line: #2a1215;
   --line-w: 2.5px;
   --card-w: 3px;
   --edge-sm: 0 3px 0 var(--line);
   --edge-md: 0 4px 0 var(--line);
   --edge-lg: 0 5px 0 var(--line);
   --edge-press: 0 1px 0 var(--line);
-  --soft-shadow: var(--edge-lg);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --shell: min(100% - 48px, 1280px);
   font-family: ui-rounded, "Avenir Next", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--ink); background: var(--sky); font-size: 100%; line-height: 1.48;
+  color: var(--ink); background: var(--sky); font-size: 100%; line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
-body { min-width: 0; min-height: 100vh; margin: 0;
-  background-color: var(--sky);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='720'%3E%3Cpath fill='%23fff' d='M60 96h200V66h120v30h60v40h-60v30H140v-30H60ZM560 396h160v-30h100v30h80v40h-60v30H620v-30h-60ZM250 580h120v-24h70v24h40v30H250Z'/%3E%3C/svg%3E");
-  background-size: 960px 720px;
-}
+html { height: 100%; }
+/* One screen: a fixed-height shell (header, main, footer). The page itself never scrolls; long lists are paged. */
+body { height: 100vh; height: 100dvh; min-width: 0; margin: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0,1fr) auto; background: var(--sky); }
 h1,h2,h3,p,figure { margin: 0; }
 h1,h2,h3 { line-height: 1.15; text-wrap: balance; font-weight: 800; }
 button { border: 0; color: inherit; font: inherit; line-height: 1.22; cursor: pointer; }
-button, a, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, a, summary, select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
-button:focus-visible,a:focus-visible,summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--yellow); color: var(--ink); }
+button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="-1"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1[tabindex="-1"]:focus-visible { border-radius: 6px; }
+main:focus-visible { outline: none; }
 [hidden] { display: none !important; }
 .skip,.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip:focus { width: auto; height: auto; padding: 10px 15px; left: 8px; top: 8px; clip-path: none; z-index: 4; color: var(--berry-dark); background: var(--snow); border: var(--line-w) solid var(--line); border-radius: 12px; font-weight: 750; }
 svg { flex: none; }
-.top { position: relative; background: var(--snow); border-bottom: var(--card-w) solid var(--line); }
-.navline { width: min(100% - 42px,1020px); min-height: 76px; margin: auto; display: flex; align-items: center; gap: 24px; }
-.brand { position: relative; display: inline-flex; align-items: center; min-height: 44px; gap: 9px; text-decoration: none; color: var(--berry-dark); font-size: clamp(1rem,2.4vw,1.35rem); line-height: 1; font-weight: 850; letter-spacing: -.035em; white-space: nowrap; }
-.brand svg,.brand .mini-art { width: 34px; height: 38px; }
-.navline nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.navline nav button { position: relative; min-height: 44px; padding: 6px 15px; color: var(--ink); background: transparent; border: var(--line-w) solid transparent; border-radius: 18px; white-space: nowrap; font-size: .94rem; font-weight: 750; }
-.navline nav [aria-current=page] { background: var(--yellow); color: var(--ink); border-color: var(--line); box-shadow: var(--edge-sm); }
+
+/* Sky: blocky clouds in the gutters and the top band, snow hills along the bottom. Decoration only. */
+.sky-decor { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.cloud { position: absolute; display: block; width: var(--w); height: auto; fill: var(--snow); }
+.cloud.c1 { --w: 210px; left: -70px; top: 92px; }
+.cloud.c2 { --w: 170px; right: -52px; top: 168px; }
+.cloud.c3 { --w: 150px; left: -64px; top: 52%; }
+.cloud.c4 { --w: 190px; right: -84px; top: 62%; }
+.hills { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: clamp(64px,15vh,140px); }
+.top, .stage, .bar { position: relative; z-index: 1; }
+
+/* Header: bubbly outlined lettering with holly and a gold bell */
+.top { padding-top: env(safe-area-inset-top); }
+.navline { width: var(--shell); min-height: 64px; margin: auto; display: flex; align-items: center; gap: 12px; }
+.brand { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border-radius: 12px; text-decoration: none; white-space: nowrap; }
+.brand-word { font-size: clamp(1.3rem,2.5vw,1.85rem); font-weight: 900; line-height: 1; letter-spacing: .035em; -webkit-text-stroke: .19em var(--line); paint-order: stroke fill; }
+.bw-a { color: var(--snow); } .bw-b { color: var(--berry); }
+.brand-holly { width: 38px; height: 38px; }
+.brand-bell { width: 30px; height: 34px; }
+.hdr-cloud { flex: 1; min-width: 0; display: none; justify-content: center; }
+.hdr-cloud svg { width: 132px; height: auto; fill: var(--snow); }
+.navline nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.navline nav button { position: relative; min-height: 44px; padding: 6px 15px; color: var(--ink); background: var(--snow); border: var(--line-w) solid var(--line); border-radius: 18px; box-shadow: var(--edge-sm); white-space: nowrap; font-size: .94rem; font-weight: 750; }
+.navline nav [aria-current=page] { background: var(--yellow); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 #ticket-count:not(:empty) { margin-left: 4px; font-size: .84em; }
 .balance { display: inline-flex; align-items: center; justify-content: center; gap: 7px; position: relative; min-height: 44px; padding: 6px 13px; border-radius: 18px; border: var(--line-w) solid var(--line); background: var(--mint); color: var(--ink); box-shadow: var(--edge-sm); font-size: .89rem; font-weight: 750; white-space: nowrap; }
-.light-trim { height: 9px; overflow: hidden; pointer-events: none; }
-.light-trim svg { width: 100%; height: 12px; display: block; }
-main { width: min(100% - 42px,1000px); margin: clamp(22px,5.2vh,54px) auto 0; outline: none; }
-.draw-layout,#room:not(:has(.draw-layout)) { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); align-items: stretch; gap: clamp(14px,2.5vw,26px); }
-.draw-summary, .play, .detail { min-width: 0; border-radius: 30px; box-shadow: var(--soft-shadow); }
-.draw-summary { --pine: var(--ink); --berry-dark: var(--ink); --muted: var(--ink); position: relative; overflow: hidden; background: var(--yellow); border: var(--card-w) solid var(--line); }
-.season-top { display: grid; grid-template-columns: minmax(0,1fr); }
-.season-copy { min-width: 0; padding: 20px 26px 0; }
-.season-copy h1 { color: var(--pine); font-size: clamp(1.14rem,2vw,1.35rem); font-weight: 850; letter-spacing: -.037em; }
-.jackpot { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 2px 0 2px; color: var(--ink); font-size: clamp(3.2rem,6.6vw,4.5rem); font-weight: 850; line-height: .99; letter-spacing: -.077em; font-variant-numeric: tabular-nums; }
+@media (min-width: 1100px) { .hdr-cloud { display: flex; } .navline nav { margin-left: 0; } }
+
+/* Main: the visible view fills the space between header and footer */
+main { width: var(--shell); min-height: 0; margin: 0 auto; padding: 6px 0 12px; display: flex; flex-direction: column; outline: none; }
+.view { flex: 1 1 0; min-height: 0; }
+#error-banner { flex: none; margin: 0 auto 8px; width: 100%; max-width: 760px; padding: 9px 14px; border-radius: 14px; background: var(--rose); color: var(--ink); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: .92rem; font-weight: 650; }
+
+/* Draws: the room scene flexes; the pool, the next draw and your ticket sit beside (wide) or under (narrow) it */
+.draw-view { display: grid; grid-template-columns: minmax(0,1fr) 350px; grid-template-rows: minmax(0,1fr); gap: 14px; }
+.panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.draw-summary, .play, .detail { min-width: 0; border: var(--card-w) solid var(--line); border-radius: 26px; box-shadow: var(--edge-lg); }
+.draw-summary { --pine: var(--ink); --berry-dark: var(--ink); --muted: var(--ink); flex: 1.15 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 18px 20px 10px; background: var(--yellow); }
+.draw-summary h1 { font-size: 1.16rem; font-weight: 850; letter-spacing: -.03em; }
+.jackpot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; color: var(--ink); font-size: clamp(3rem,4.6vw,4.2rem); font-weight: 850; line-height: 1; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
 .jackpot [data-sol] { min-width: 0; overflow-wrap: anywhere; }
-.jackpot .unit { color: var(--ink); font-size: .31em; letter-spacing: -.025em; font-weight: 730; }
-.token-pool { font-size: .92rem; color: var(--ink); margin-top: 7px; line-height: 1.35; }
-.season-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 15px 26px 15px; padding-top: 8px; border-top: var(--line-w) solid var(--line); }
-.schedule { display: grid; grid-template-columns: 13px auto; align-items: center; gap: 0 6px; color: var(--ink); font-size: .83rem; line-height: 1.38; }
-.schedule strong { grid-column: 2; color: var(--pine); font-weight: 700; }
+.jackpot [data-sol].small-amount { font-size: .6em; letter-spacing: -.055em; }
+.jackpot .unit { font-size: .31em; letter-spacing: -.025em; font-weight: 730; }
+.token-pool { font-size: .92rem; line-height: 1.35; }
+.schedule { display: grid; grid-template-columns: 13px auto; align-items: center; justify-content: start; gap: 0 6px; padding-top: 7px; border-top: var(--line-w) solid var(--line); font-size: .86rem; line-height: 1.38; }
+.schedule strong { grid-column: 2; font-weight: 800; }
 .clock { width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; }
 .clock:after { content:''; position: absolute; left: 4px; top: 2px; width: 4px; height: 4px; border-bottom: 1px solid currentColor; border-left: 1px solid currentColor; }
-.play { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(23px,3.3vw,37px); background: var(--snow); border: var(--card-w) solid var(--line); }
-.ticket-head,.grid-head,.sheet-top,.sheet-foot,.row-top,.receipt-actions,footer { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.countdown { display: inline-flex; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countdown:not(:empty)::before { content: "·"; padding: 0 .32em; }
+.summary-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.summary-links .quiet-link { color: var(--ink); font-size: .88rem; white-space: nowrap; }
+.play { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 16px 20px; background: var(--snow); }
+.ticket-head,.sheet-top,.row-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .ticket-head h2,.detail h1,.sheet-top h2 { color: var(--berry-dark); letter-spacing: -.04em; font-weight: 850; }
-.ticket-head { align-items: center; }
-.ticket-head h2 { font-size: clamp(1.5rem,3.1vw,2.05rem); }
-.ticket-head h2:focus { outline: none; }
-.round-ref,.tag { color: var(--muted); font-size: .82rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.line-labels,.balls { display:grid; grid-template-columns: repeat(5,minmax(0,1fr)) minmax(0,1.1fr); gap: clamp(4px,.75vw,9px); }
-.line-labels { margin: 25px 0 13px; color: var(--muted); font-size: .84rem; font-weight: 620; }
-.line-labels span:first-child { grid-column: span 5; }
-.line-labels span:last-child { text-align: center; }
-.balls { justify-items: center; }
-.balls .ball { position:relative; display:grid; place-items:center; width:min(100%,57px); aspect-ratio:1; min-width:0; padding:0; border-radius:50%; border:var(--line-w) solid var(--line); color:var(--ink); background:var(--mint); box-shadow:var(--edge-sm); font-size:clamp(1.15rem,2.1vw,1.64rem); font-weight:760; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
-.balls .ball:before { content:''; position:absolute; width:10px; height:5px; top:-5px; left:calc(50% - 5px); border-radius:3px 3px 1px 1px; background:var(--line); }
-.balls .bonus { color:var(--snow); background:var(--berry-ui); }
-.balls .empty { opacity:.67; }
-.pick-actions { display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin:10px 0 20px; }
-.quiet-link,.back,.shuffle { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:5px 0; background:transparent; color:var(--berry-dark); font-size:.94rem; font-weight:720; }
-.quiet-link,.back { text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
-.season-bottom .quiet-link { color:var(--pine); white-space:nowrap; font-size:.86rem; }
-.primary,.secondary { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:46px; padding:10px 17px; border-radius:16px; font-size:1rem; font-weight:800; }
-.primary { color:var(--snow); background:var(--berry-ui); border:var(--line-w) solid var(--line); box-shadow:var(--edge-md); }
-.purchase { width:100%; justify-content:space-between; min-height:51px; padding-inline:19px; }
-.purchase span:last-child { font-size:.91rem; font-weight:630; }
-.secondary { color:var(--ink); background:var(--snow); border:var(--line-w) solid var(--line); box-shadow:var(--edge-md); }
-.primary:disabled,.secondary:disabled { box-shadow:none; border-color:var(--muted); background:var(--edge); color:var(--muted); }
+.ticket-head h2 { font-size: 1.32rem; }
+.holder-copy { margin: 5px 0 10px; color: var(--muted); line-height: 1.4; font-size: .92rem; }
+.holder-stub { position: relative; display: grid; gap: 2px; margin-top: 8px; padding: 10px 14px; border: var(--line-w) solid var(--line); border-radius: 16px; background: var(--mint); box-shadow: var(--edge-sm); }
+.holder-copy + .holder-stub { margin-top: 0; }
+.stub-label { font-size: .78rem; font-weight: 750; color: var(--muted); }
+.holder-stub > strong { font-size: 1.1rem; color: var(--pine); line-height: 1.2; overflow-wrap: anywhere; }
+.latest-summary { display: grid; gap: 2px; padding: 12px 1px 0; }
+.latest-summary > strong { color: var(--berry-dark); font-size: 1rem; line-height: 1.3; }
+.panel-actions { flex: none; display: grid; gap: 4px; }
+.panel-actions .primary { width: 100%; }
+.live-holder { align-self: flex-start; margin-top: 10px; }
+.live-change { align-self: flex-start; }
+.quiet-link,.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 0; background: transparent; color: var(--berry-dark); font-size: .94rem; font-weight: 720; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.primary,.secondary { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 46px; padding: 10px 17px; border-radius: 16px; font-size: 1rem; font-weight: 800; border: var(--line-w) solid var(--line); box-shadow: var(--edge-md); }
+.primary { color: var(--snow); background: var(--berry-ui); }
+.secondary { color: var(--ink); background: var(--snow); }
+.primary:disabled,.secondary:disabled,.pg-btn[aria-disabled=true] { box-shadow: none; border-color: var(--muted); background: var(--edge); color: var(--muted); cursor: default; }
 /* Sticker buttons press down onto their flat edge */
-.primary,.secondary,.chip,.balance,.x { transition:transform 100ms var(--ease-out),box-shadow 100ms var(--ease-out),background-color 150ms ease,color 150ms ease; }
-.primary:active:not(:disabled),.secondary:active:not(:disabled) { transform:translateY(3px); box-shadow:var(--edge-press); }
-.chip:active,.balance:active,.x:active { transform:translateY(2px); box-shadow:var(--edge-press); }
-@media(prefers-reduced-motion:reduce) { .primary,.secondary,.chip,.balance,.x { transition:none; } .primary:active:not(:disabled),.secondary:active:not(:disabled),.chip:active,.balance:active,.x:active { transform:none; } }
-.feedback,.micro { font-size:.87rem; color:var(--muted); line-height:1.46; }
-.feedback { margin-top:8px; }
-.feedback:empty { display:none; }
-.receipt { margin-top:16px; }
-.receipt-actions { justify-content:flex-start; flex-wrap:wrap; margin-top:12px; }
-footer { max-width:100%; margin:17px auto 0; padding:6px 9px max(18px,env(safe-area-inset-bottom)); color:var(--ink); font-size:.83rem; font-weight:650; }
-footer > span { display:inline-flex; align-items:center; gap:7px; }
-footer i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--berry); }
-footer .quiet-link { font-size:.85rem; min-height:44px; color:var(--ink); }
-.detail { max-width:700px; margin:auto; padding:clamp(20px,4vw,38px); background:var(--snow); border:var(--card-w) solid var(--line); }
-.detail-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 20px; }
-.detail-head p { width:100%; color:var(--muted); max-width:50ch; }
-.detail h1 { font-size:clamp(1.85rem,5vw,2.65rem); }
-.detail .back { margin-bottom:10px; }
-.ledger-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:13px 0; border-bottom:2px solid var(--edge); }
-.ledger-row>strong { text-align:right; color:var(--pine); }
-.entry,.history-entry { padding:14px 16px; margin:10px 0 13px; background:var(--cream); border:var(--line-w) solid var(--line); border-radius:17px; box-shadow:var(--edge-sm); }
-.entry .micro,.history-entry .micro,.ledger-row .micro { margin-top:3px; }
-.tag { color:var(--berry-dark); }
-.ticket-balls { display:flex; flex-wrap:wrap; gap:5px; margin:11px 0; }
-.ticket-balls .ball { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--mint); border:2px solid var(--line); color:var(--ink); font-size:.91rem; font-weight:700; font-variant-numeric:tabular-nums; }
-.ticket-balls .bonus { color:var(--snow); background:var(--berry-ui); margin-left:4px; }
-.fold { border-top:2px solid var(--edge); margin-top:15px; }
-.fold summary { padding:14px 0; font-weight:750; cursor:pointer; }
-.fold-body { padding:0 0 12px; }
-.fold-body>.secondary,#ticket-list>button { margin-top:12px; }
-#error-banner { margin:0 auto 15px; max-width:700px; padding:12px 16px; border-radius:14px; background:var(--rose); color:var(--ink); border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); font-weight:650; }
-dialog { width:min(100% - 28px,470px); max-width:100%; max-height:88vh; max-height:88dvh; border:var(--card-w) solid var(--line); border-radius:25px; padding:0; color:var(--ink); background:var(--snow); box-shadow:0 6px 0 var(--line); overflow:hidden; }
-dialog[open] { display:flex; flex-direction:column; }
-dialog::backdrop { background:rgb(58 31 38 / .55); }
-.sheet-top { flex:none; justify-content:flex-start; padding:14px 18px 15px; --berry-dark:var(--ink); background:var(--yellow); border-bottom:var(--card-w) solid var(--line); }
-.sheet-top h2 { font-size:1.25rem; flex:1; }
-.x { display:grid; place-items:center; min-width:44px; height:44px; padding:0; border-radius:50%; background:var(--snow); color:var(--ink); border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); font-size:1.5rem; font-weight:800; }
-.sheet-scroll { min-height:0; overflow:auto; padding:15px 21px 20px; overscroll-behavior:contain; }
-.sheet-foot { padding:13px 20px max(14px,env(safe-area-inset-bottom)); border-top:2px solid var(--edge); flex:none; }
-.sheet-foot .primary { min-width:61%; }
-.grid-head { margin:15px 0 8px; }
-.grid-label { font-size:1rem; }
-.grid-head span { color:var(--muted); font-size:.83rem; }
-.num-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
-#bonus-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
-.num-grid button { min-width:0; min-height:43px; padding:1px; border-radius:11px; border:2px solid var(--line); background:var(--snow); color:var(--ink); font-size:1rem; font-weight:600; }
-.num-grid button:disabled { color:var(--muted); background:var(--edge); border-color:var(--muted); }
-.num-grid [aria-pressed=true] { background:var(--pine); color:var(--snow); }
-#bonus-grid [aria-pressed=true] { background:var(--berry-ui); }
-.modal-body h3 { color:var(--berry-dark); font-size:1.05rem; }
-.modal-body p { overflow-wrap:anywhere; }
-.modal-body :is(p,h3)+:is(p,h3),.modal-body .ledger-row+p { margin-top:12px; }
-@media(hover:hover) {
-  .navline nav button:hover { background:var(--rose); }
-  .navline nav [aria-current=page]:hover { background:var(--yellow); }
-  .balance:hover { background:var(--snow); }
-  .secondary:hover:not(:disabled) { background:var(--cream); }
-  .primary:hover:not(:disabled) { background:var(--berry-dark); }
-  .quiet-link:hover,.back:hover,.shuffle:hover { color:var(--ink); }
-  .balls button:hover:not(:disabled) { transform: translateY(-2px); }
-  .num-grid button:hover:not(:disabled):not([aria-pressed=true]) { background:var(--mint); }
-}
-@media(max-width:820px) {
-  .navline,.balance { gap:7px; }
-  .navline { min-height:66px; }
-  main { width:min(100% - 32px,570px); }
-  .draw-layout,#room:not(:has(.draw-layout)) { grid-template-columns:minmax(0,1fr); gap:15px; }
-  .season-copy { padding:15px 20px 6px; }
-  .season-bottom { margin:0 20px 5px; padding-top:3px; }
-  .ticket-head h2 { font-size:1.55rem; }
-  .play { padding:23px; }
-  .line-labels { margin-top:14px; }
-  .pick-actions { margin:6px 0 11px; }
-}
-@media(max-width:555px) {
-  .navline { width:calc(100% - 28px); display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:2px 5px; padding-top:8px; }
-  .brand { min-width:0; gap:5px; font-size:clamp(.9rem,3.9vw,1.14rem); }
-  .brand svg,.brand .mini-art { width:24px; height:29px; }
-  .balance { grid-column:2; grid-row:1; padding:5px 8px; min-height:34px; font-size:.81rem; }
-  .balance svg { width:14px; }
-  .navline nav { grid-row:2; grid-column:1/-1; justify-self:start; margin:0 0 4px; }
-  .navline nav button { min-height:33px; padding:4px 12px; font-size:.88rem; }
-  .navline nav button::after { content:''; position:absolute; inset:-1.5px -2.5px -13.5px; }
-  .balance::after { content:''; position:absolute; inset:-10px -2.5px -4.5px; }
-  .brand { min-height:0; }
-  .brand::after { content:''; position:absolute; inset:-11px 0 -4px; }
-  main { width:calc(100% - 24px); margin-top:13px; }
-  .draw-summary,.play,.detail { border-radius:22px; }
-  .draw-layout,#room:not(:has(.draw-layout)) { gap:12px; }
-  .season-copy { padding:12px 15px 4px; }
-  .season-copy h1 { font-size:1.4rem; }
-  .jackpot { font-size:clamp(2.7rem,12.4vw,3.9rem); gap:5px; margin-top:4px; }
-  .token-pool { font-size:.82rem; margin-top:5px; }
-  .season-bottom { margin:0 15px 4px; }
-  .season-bottom .quiet-link { min-height:44px; font-size:.8rem; }
-  .schedule { font-size:.77rem; }
-  .play { padding:17px 16px; }
-  .round-ref { font-size:.78rem; }
-  .balls .ball { font-size:clamp(1.09rem,4.6vw,1.5rem); }
-  .ticket-head h2 { font-size:1.4rem; }
-  .pick-actions { margin:4px 0 7px; }
-  .purchase { min-height:48px; padding-inline:13px; }
-  footer { margin-top:12px; padding:3px 6px 17px; }
-  .detail-head { margin-bottom:15px; }
-  dialog { width:100%; margin:auto 0 0; max-height:94vh; max-height:94dvh; border-radius:23px 23px 0 0; border-bottom:0; }
-  .sheet-top { padding:8px 13px; }
-  .sheet-scroll { padding:12px 15px; }
-  .sheet-foot { padding-inline:15px; }
-  .num-grid { gap:4px; }
-  .num-grid button { min-height:42px; }
-}
-@media(max-width:350px) {
-  .navline { width:calc(100% - 20px); }
-  .brand { font-size:.87rem; }
-  .balance { font-size:.74rem; padding-inline:6px; }
-  .balance svg { display:none; }
-  .season-copy { padding-left:12px; }
-  .season-bottom { margin-inline:12px; }
-  .schedule { font-size:.72rem; }
-  .play { padding-inline:13px; }
-  .purchase { font-size:.93rem; }
-}
-@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; } }
-.holiday-cord { display:block; width:100%; height:12px; overflow:hidden; pointer-events:none; }
-.holiday-cord svg { display:block; width:100%; height:12px; }
-.page-snow { position:fixed; inset:0; pointer-events:none; z-index:0; }
-.top,.stage { position:relative; }
-.heading-with-art { display:flex; align-items:center; gap:10px; min-width:0; }
-.spot-art { display:block; flex:none; width:43px; height:43px; }
-.ticket-head .spot-art { width:clamp(36px,4.6vw,53px); height:clamp(36px,4.6vw,53px); }
-.detail-head .spot-art { width:53px; height:53px; }
-.sheet-top .heading-with-art { flex:1; }
-.sheet-top .spot-art { width:39px; height:39px; }
-.receipt-note { display:flex; align-items:center; gap:8px; }
-.stage:has(.detail:not([hidden])) footer { max-width:700px; }
-@media(max-width:555px) {
-  .holiday-cord,.holiday-cord svg { height:9px; }
-  .ticket-head .spot-art { width:33px; height:33px; }
-  .heading-with-art { gap:7px; }
-  .detail-head .spot-art { width:42px; height:42px; }
-  .sheet-top .spot-art { width:32px; height:32px; }
-}
-/* Shared-pool holder draws */
-.holder-card { justify-content:flex-start; }
-.holder-card h2 { font-size:clamp(1.47rem,2.9vw,1.94rem); }
-.holder-copy { margin:7px 0 13px; color:var(--muted); line-height:1.4; font-size:.95rem; }
-.holder-stub { position:relative; display:grid; gap:4px; padding:13px 16px; border:var(--line-w) solid var(--line); border-radius:17px; background:var(--mint); box-shadow:var(--edge-sm); }
-.stub-label { font-size:.78rem; font-weight:750; color:var(--muted); }
-.holder-stub>strong { font-size:clamp(1.06rem,2.2vw,1.3rem); color:var(--pine); line-height:1.2; }
-.latest-summary { display:grid; gap:3px; padding:16px 1px 14px; }
-.latest-summary>strong {color:var(--berry-dark); font-size:1rem; line-height:1.3}
-.holder-card>.primary {width:100%;margin-top:auto}
-.countdown { display:inline-flex; color:var(--berry-dark); font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap }
-.countdown:not(:empty)::before {content:"·";padding:0 .32em}
-.season-copy .token-pool strong { color:var(--pine); }
-.draw-summary .jackpot [data-sol] { font-size:inherit;overflow-wrap:anywhere }
-.draw-summary .jackpot [data-sol].small-amount {font-size:.60em; letter-spacing:-.055em;}
-.tier-card {max-width:100%; margin:clamp(15px,2.4vw,24px) auto 0; padding:clamp(16px,2.65vw,28px);}
-.tier-card h2 {color:var(--berry-dark); font-size:clamp(1.18rem,2vw,1.58rem);letter-spacing:-.035em}
-.tier-list {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px; margin-top:8px}
-.tier-row {min-width:0; display:grid; align-content:start; gap:4px; padding:12px 0; border-top:2px solid var(--edge);}
-.tier-head {display:flex; align-items:baseline; gap:6px 12px; justify-content:space-between; flex-wrap:wrap;}
-.tier-head h3 {margin:0;color:var(--pine); font-size:1rem; line-height:1.3;}
-.tier-head time {color:var(--muted); font-size:.84rem; font-weight:650; line-height:1.4;}
-.tier-row .micro,.tier-note {margin:0;font-size:.84rem;line-height:1.4;}
-.tier-note {font-size:.81rem;line-height:1.4;}
-.tier-note { margin-top:9px; }
-/* Winners: public list of prize recipients */
-.recent-card,.winners-view { max-width:100%; }
-.recent-card { margin:clamp(15px,2.4vw,24px) auto 0; padding:clamp(16px,2.65vw,28px); }
-.recent-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 12px; }
-.recent-card h2 { color:var(--berry-dark); font-size:clamp(1.18rem,2vw,1.58rem); letter-spacing:-.035em; }
-.winners-view { max-width:760px; }
-.winner-list { list-style:none; margin:10px 0 0; padding:0 0 3px; display:grid; gap:11px; }
-.winner-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:3px 14px; padding:13px 16px; background:var(--cream); border:var(--line-w) solid var(--line); border-radius:17px; box-shadow:var(--edge-sm); }
-.winner-row.is-you { background:var(--mint); }
-.winner-who { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 9px; min-width:0; }
-.winner-who strong { color:var(--ink); font-size:1.02rem; font-weight:800; overflow-wrap:anywhere; }
-.tier-tag { display:inline-block; padding:2px 9px; border-radius:999px; background:var(--rose); color:var(--ink); border:2px solid var(--line); font-size:.81rem; font-weight:750; white-space:nowrap; }
-.tier-tag[data-tier=tenMinute] { background:var(--mint); }
-.tier-tag[data-tier=christmas] { background:var(--berry-ui); color:var(--snow); }
-.winner-prize { color:var(--pine); font-weight:800; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.winner-prize.pending { color:var(--muted); font-weight:650; font-size:.9rem; }
-.winner-meta { grid-column:1/-1; margin:0; color:var(--muted); font-size:.87rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.winner-meta .nowrap { white-space:nowrap; }
-.winner-empty { padding:14px 0 4px; color:var(--muted); font-size:.95rem; }
-.winner-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin:0 0 21px; }
-.winner-summary div { padding:12px 14px; background:var(--butter); border:var(--line-w) solid var(--line); border-radius:17px; box-shadow:var(--edge-sm); }
-.winner-summary span { display:block; color:var(--muted); font-size:.84rem; }
-.winner-summary strong { display:block; color:var(--ink); font-size:1.2rem; font-weight:850; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.winner-tools { display:grid; gap:12px; margin-bottom:6px; }
-.filter-row { display:flex; flex-wrap:wrap; gap:9px 6px; }
-.chip { min-height:44px; padding:6px 15px; border-radius:22px; background:var(--snow); color:var(--ink); border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); font-size:.94rem; font-weight:750; }
-.chip[aria-pressed=true] { background:var(--pine); color:var(--snow); }
-.search-field { display:grid; gap:5px; font-size:.9rem; font-weight:750; color:var(--ink); }
-.search-field input { width:100%; min-height:46px; padding:10px 14px; border:var(--line-w) solid var(--line); border-radius:14px; background:var(--snow); box-shadow:var(--edge-sm); color:var(--ink); font:inherit; font-size:max(16px,1rem); font-weight:500; caret-color:var(--berry); }
-.search-field input::placeholder { color:var(--muted); opacity:1; }
-.search-field input:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-.winner-count { margin:10px 0 0; }
-.winner-count:empty { display:none; }
-#more-winners { margin-top:10px; }
-.tickets-foot { margin-top:14px; }
-@media(hover:hover) and (pointer:fine) {
-  .chip:hover:not([aria-pressed=true]) { background:var(--rose); }
-}
-@media(max-width:555px) {
-  .winner-summary { grid-template-columns:minmax(0,1fr); }
-  .winner-row { padding:12px 13px; }
-  .recent-card { padding:16px 18px; }
-}
-#ticket-list .entry, #history .history-entry {overflow-wrap:anywhere}
-.ledger-row>strong {white-space:nowrap}
-@media(max-width:720px){
-  .tier-list {grid-template-columns:minmax(0,1fr)}
-  .tier-card{padding:16px 18px}
-  .tier-row {padding:9px 0}
-  .holder-copy{margin:5px 0 8px}
-  .holder-stub{padding:10px 12px}
-  .latest-summary{padding:10px 2px}
-  .jackpot{flex-wrap:wrap;gap:2px 6px}
-}
-@media(max-width:400px) {
-  .tier-row{gap:5px}
-  .holder-stub{gap:2px}
-  .holder-copy{font-size:.88rem}
-  .holder-card h2{font-size:1.33rem}
-  .season-copy .jackpot {font-size:clamp(2.40rem,11.5vw,3rem);}
-}
+.primary,.secondary,.chip,.balance,.x,.navline nav button { transition: transform 100ms var(--ease-out),box-shadow 100ms var(--ease-out),background-color 150ms ease,color 150ms ease; }
+.primary:active:not(:disabled),.secondary:active:not(:disabled):not([aria-disabled=true]) { transform: translateY(3px); box-shadow: var(--edge-press); }
+.chip:active,.balance:active,.x:active,.navline nav button:active { transform: translateY(2px); box-shadow: var(--edge-press); }
+@media (prefers-reduced-motion: reduce) { .primary,.secondary,.chip,.balance,.x,.navline nav button { transition: none; } .primary:active:not(:disabled),.secondary:active:not(:disabled):not([aria-disabled=true]),.chip:active,.balance:active,.x:active,.navline nav button:active { transform: none; } }
+.feedback,.micro { font-size: .87rem; color: var(--muted); line-height: 1.4; }
+.feedback:empty { display: none; }
+.panel-actions .feedback { color: var(--ink); padding: 3px 10px; border-radius: 10px; background: var(--snow); border: 2px solid var(--line); }
+.heading-with-art { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.spot-art { display: block; flex: none; width: 40px; height: 40px; }
+.draw-summary .spot-art { width: 30px; height: 30px; }
 
+/* Card views: My tickets, Winners, Prize pool. Each fills the shell; its list is paged, never scrolled. */
+.detail { width: 100%; max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; padding: clamp(14px,2.2vw,24px); background: var(--snow); }
+.winners-view { max-width: 880px; }
+.detail-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 10px; }
+.detail-head > .heading-with-art { flex: 1 1 auto; }
+.detail-head p { width: 100%; color: var(--muted); max-width: 68ch; font-size: .95rem; }
+.detail h1 { font-size: clamp(1.6rem,3.4vw,2.2rem); }
+.detail-head .spot-art { width: 46px; height: 46px; }
+.paged { flex: 1 1 0; min-height: 0; overflow: hidden; margin: 0 -5px; padding: 2px 5px 6px; }
+.pg-off { display: none !important; }
+.pager-row { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 46px; margin-top: 8px; }
+.pager { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.pg-btn { min-height: 44px; padding: 6px 14px; font-size: .92rem; }
+.pg-status { min-width: 6.4em; text-align: center; font-size: .88rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ledger-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 2px solid var(--edge); }
+.ledger-row > strong { text-align: right; color: var(--pine); white-space: nowrap; }
+.ledger-row .micro { margin-top: 2px; }
+.entry { padding: 12px 15px; background: var(--cream); border: var(--line-w) solid var(--line); border-radius: 17px; box-shadow: var(--edge-sm); overflow-wrap: anywhere; }
+.entry h3 { font-size: 1rem; }
+.entry .micro { margin-top: 2px; }
+#ticket-list { display: grid; align-content: start; gap: 10px; }
+#ticket-list > .secondary { justify-self: start; }
+.pool-demo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.pool-sub { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 12px; }
+.pool-sub h2 { color: var(--berry-dark); font-size: 1.15rem; letter-spacing: -.03em; }
+.pool-demo > .feedback { flex: none; margin-top: 4px; }
+#fee-list, #live-pool { display: grid; align-content: start; }
+.tag { color: var(--berry-dark); font-size: .82rem; font-weight: 650; }
 
+/* Winners list */
+.winner-list { list-style: none; display: grid; align-content: start; gap: 10px; }
+ol.winner-list { margin-block: 0; padding-left: 5px; }
+#ticket-list > .winner-list { padding: 0; }
+.winner-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 2px 14px; padding: 10px 15px; background: var(--cream); border: var(--line-w) solid var(--line); border-radius: 17px; box-shadow: var(--edge-sm); }
+.winner-row.is-you { background: var(--mint); }
+.winner-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 9px; min-width: 0; }
+.winner-who strong { color: var(--ink); font-size: 1.02rem; font-weight: 800; overflow-wrap: anywhere; }
+.tier-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--rose); color: var(--ink); border: 2px solid var(--line); font-size: .81rem; font-weight: 750; white-space: nowrap; }
+.tier-tag[data-tier=tenMinute] { background: var(--mint); }
+.tier-tag[data-tier=christmas] { background: var(--berry-ui); color: var(--snow); }
+.winner-prize { color: var(--pine); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.winner-prize.pending { color: var(--muted); font-weight: 650; font-size: .9rem; }
+.winner-meta { grid-column: 1/-1; margin: 0; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.winner-meta .nowrap { white-space: nowrap; }
+.winner-empty { padding: 10px 0 4px; color: var(--muted); font-size: .95rem; }
+.winner-summary { display: flex; gap: 8px; }
+.winner-summary div { padding: 5px 12px; background: var(--butter); border: var(--line-w) solid var(--line); border-radius: 14px; box-shadow: var(--edge-sm); }
+.winner-summary span { display: block; color: var(--muted); font-size: .78rem; line-height: 1.25; }
+.winner-summary strong { display: block; color: var(--ink); font-size: 1.02rem; line-height: 1.2; font-weight: 850; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.winner-tools { flex: none; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.chip { min-height: 44px; padding: 6px 14px; border-radius: 22px; background: var(--snow); color: var(--ink); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: .92rem; font-weight: 750; }
+.chip[aria-pressed=true] { background: var(--pine); color: var(--snow); }
+.search-field { display: grid; gap: 3px; font-size: .86rem; font-weight: 750; color: var(--ink); }
+.winner-tools .search-field { flex: 1 1 200px; max-width: 290px; }
+.search-field input,.search-field select { width: 100%; min-height: 44px; padding: 8px 12px; border: var(--line-w) solid var(--line); border-radius: 14px; background-color: var(--snow); box-shadow: var(--edge-sm); color: var(--ink); font: inherit; font-size: max(16px,1rem); font-weight: 500; caret-color: var(--berry); }
+.search-field select { font-weight: 700; }
+.search-field input::placeholder { color: var(--muted); opacity: 1; }
+.search-field input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tier-select { display: none; }
+.winner-count:empty { display: none; }
 
-.footer-identity{display:grid;gap:2px;line-height:1.25}.site-address{font-size:.8rem}
 /* Live mode (only used when /api/state reports configured:true) */
-.live-notice { margin:0 0 9px; padding:12px 16px; border-radius:14px; background:var(--butter); color:var(--ink); font-size:.92rem; line-height:1.45; border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); }
-.live-notice[hidden] { display:none; }
-#live-pool .ledger-row>span { min-width:0; }
-#live-pool .ledger-row>strong { flex:0 0 auto; max-width:64%; white-space:normal; font-variant-numeric:tabular-nums; }
+.live-notice { margin: 0 0 6px; padding: 9px 14px; border-radius: 14px; background: var(--butter); color: var(--ink); font-size: .92rem; line-height: 1.4; border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); }
+#live-pool .ledger-row > span { min-width: 0; }
+#live-pool .ledger-row > strong { flex: 0 0 auto; max-width: 64%; white-space: normal; font-variant-numeric: tabular-nums; }
+#live-pool .ledger-row { align-items: center; min-height: 46px; padding-block: 0; }
+#live-pool .tier-note { padding-top: 8px; }
 /* Long token amounts: the wallet name stays on one line and the amount wraps before its unit instead. */
-html[data-mode=live] .winner-list { grid-template-columns:minmax(0,1fr); }
-html[data-mode=live] .winner-row { display:flex; flex-wrap:wrap; }
-html[data-mode=live] .winner-who { flex:1 1 0; min-width:min-content; }
-html[data-mode=live] .winner-prize { margin-left:auto; max-width:100%; }
-html[data-mode=live] .winner-meta,html[data-mode=live] .winner-actions { flex:0 0 100%; }
-html[data-mode=live] .winner-who strong { white-space:nowrap; }
-html[data-mode=live] .winner-prize { white-space:normal; }
-.winner-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; margin:2px 0 -6px; }
-.winner-actions .quiet-link,.dialog-actions .quiet-link,.live-change { min-height:44px; }
-.payout-badge { position:relative; display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:2px 10px; border-radius:999px; background:var(--cream); color:var(--ink); border:2px solid var(--line); font-size:.81rem; font-weight:750; white-space:nowrap; text-decoration:none; }
-.payout-badge[data-status=paid] { background:var(--mint); }
-.payout-badge[data-status=owed],.payout-badge[data-status=sending] { background:var(--butter); }
-.payout-badge[data-status=failed] { background:var(--rose); color:var(--berry-dark); }
-a.payout-badge { text-decoration:underline; text-underline-offset:3px; }
-a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
-.live-wallet-form { display:grid; gap:8px; margin-top:12px; }
-.live-wallet-form .secondary { justify-self:start; }
-.live-change { align-self:flex-start; }
-.ledger-row>strong a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-underline-offset:4px; }
-.proof-row { display:grid; gap:2px; padding:11px 0; border-bottom:2px solid var(--edge); }
-.proof-row>span { color:var(--muted); font-size:.86rem; }
-.proof-value { color:var(--ink); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.84rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.proof-value a { color:var(--pine); text-underline-offset:3px; }
-.dialog-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-top:12px; }
-.modal-body .live-wallet-form { margin:0 0 6px; }
-/* Santa Claude's house: inline SVG scene at the top of the Draws view */
-/* Own full-width card: same outline and flat sticker edge as its neighbours (taste-skill-ignore: owner asked for the cartoon card language). The art keeps its floor and is cropped from the top on wide screens. */
-.santa-house { --gap:clamp(14px,2.5vw,26px); position:relative; min-width:0; margin:0 0 var(--gap); aspect-ratio:640/320; overflow:hidden; background:var(--rose); border:var(--card-w) solid var(--line); border-radius:30px; box-shadow:var(--edge-lg); container-type:inline-size; contain:layout paint; }
-.santa-house .house { position:absolute; inset:0; display:block; width:100%; height:100%; }
-.santa-house svg * { transform-box:view-box; }
-.h-rose { fill:var(--rose); } .h-snow { fill:var(--snow); } .h-cream { fill:var(--cream); } .h-pine { fill:var(--pine); } .h-berry { fill:var(--berry); } .h-bd { fill:var(--berry-dark); } .h-ink { fill:var(--ink); }
-.h-yellow { fill:var(--yellow); } .h-pink { fill:var(--pink); } .h-wood { fill:var(--wood); } .h-wd { fill:var(--wood-dark); } .h-boot { fill:var(--boot); } .h-skin { fill:var(--skin); } .h-line { fill:var(--line); } .h-mint { fill:var(--mint); }
-/* Cartoon line: every drawn object carries the outline colour; .ns opts a detail out, .s-* recolour an inner line */
-.o, .o1, .o2, .ol { stroke:var(--line); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; } .o1 { stroke-width:1.5; } .o2 { stroke-width:2; } .ol { fill:none; }
-.ns { stroke:none; } .s-wood { stroke:var(--wood); } .s-pine { stroke:var(--pine); } .s-yellow { stroke:var(--yellow); } .s-cream { stroke:var(--cream); } .s-pink { stroke:var(--pink); } .s-berry { stroke:var(--berry); }
-.santa .s-all, .intro-santa .s-all { stroke:var(--line); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round; }
-.sign-sub { font-weight:700; }
-.house-sign { position:absolute; left:26.5%; top:clamp(10px,2.4cqw,22px); padding:.32em .85em .36em; border-radius:12px; background:var(--cream); color:var(--berry-dark); font-size:clamp(.8rem,1.9cqw,1.12rem); font-weight:850; line-height:1.2; letter-spacing:-.01em; white-space:nowrap; border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); }
-.santa { position:absolute; left:0; bottom:2.8cqw; width:max(11cqw,44px); aspect-ratio:80/120; padding:0; border-radius:14px; background:transparent; transform:translateX(521%); }
-.santa svg { display:block; width:100%; height:100%; overflow:visible; }
-.santa-say { position:absolute; left:0; bottom:calc(2.8cqw + max(11cqw,44px) * 1.5 + 6px); max-width:min(74%,330px); pointer-events:none; }
-.santa-bubble { position:relative; padding:7px 12px 8px; border-radius:14px; background:var(--snow); border:var(--line-w) solid var(--line); color:var(--ink); font-size:clamp(.78rem,1.7cqw,1.02rem); font-weight:750; line-height:1.3; opacity:0; transform:translateY(4px) scale(.96); transform-origin:50% 100%; transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out); }
-.santa-bubble[data-show=true] { opacity:1; transform:none; }
-.santa-tail { position:absolute; left:0; bottom:-8.5px; width:12px; height:12px; border-radius:2px; background:var(--snow); border:solid var(--line); border-width:0 var(--line-w) var(--line-w) 0; transform:translateX(20px) rotate(45deg); }
-.santa-text { position:relative; }
-/* Part pivots in each SVG's own units */
-.s-leg-b { transform-origin:34px 84px; } .s-leg-f { transform-origin:45px 84px; }
-.s-arm-b { transform-origin:26px 54px; } .s-arm-f { transform-origin:54px 54px; }
-.s-up { transform-origin:40px 92px; } .s-eyes { transform-origin:40px 31px; } .s-beard { transform-origin:40px 40px; } .s-hat { transform-origin:40px 22px; }
-.drum-turn { transform-origin:594px 244px; } .crank-turn { transform-origin:556px 244px; } .flame { transform-origin:238px 290px; }
-.ticket, .spark { opacity:0; }
-.santa-house .spark { transform-box:fill-box; transform-origin:center; }
-.sleigh { transform:translateX(-80px); }
-/* Loops: linear for constant motion, ease-in-out for swings (scene timing, exempt from the 300ms UI cap) */
-.snow { animation:s-snow 9s linear infinite; } .snow.b { animation-duration:14s; }
-.flame { animation:s-flame 900ms var(--ease-in-out) infinite alternate; }
-.s-eyes { animation:s-blink 4.8s linear infinite; }
-.s-beard { animation:s-wobble 2.2s var(--ease-in-out) infinite alternate; }
-.s-up { animation:s-breathe 1.8s var(--ease-in-out) infinite alternate; }
-.santa-house[data-walk="1"] .s-leg-b, .santa-house[data-walk="1"] .s-arm-f { animation:s-swing-a 300ms var(--ease-in-out) infinite alternate; }
-.santa-house[data-walk="1"] .s-leg-f, .santa-house[data-walk="1"] .s-arm-b { animation:s-swing-b 300ms var(--ease-in-out) infinite alternate; }
-.santa-house[data-walk="1"] .s-up { animation:s-bob 150ms var(--ease-in-out) infinite alternate; }
-.santa-house[data-pose=wave] .s-arm-f { animation:s-wave 1.4s var(--ease-in-out) both; }
-.santa-house[data-pose=rub] .s-arm-b { animation:s-rub-b 240ms var(--ease-in-out) infinite alternate; }
-.santa-house[data-pose=rub] .s-arm-f { animation:s-rub-f 240ms var(--ease-in-out) infinite alternate; }
-.santa-house[data-pose=crank] .s-arm-f { animation:s-crank 800ms linear infinite; }
-.santa-house[data-pose=crank] :is(.drum-turn,.crank-turn) { animation:s-spin 800ms linear infinite; }
-.santa-house[data-pose=wait] .s-arm-f { animation:s-crank 4s linear infinite; }
-.santa-house[data-pose=wait] :is(.drum-turn,.crank-turn) { animation:s-spin 4s linear infinite; }
-.santa-house[data-pose=pull] .s-arm-f { animation:s-pull 1s var(--ease-out) both; }
-.santa-house[data-pose=pull] .ticket { animation:s-ticket 1s var(--ease-out) both; }
-.santa-house[data-pose=cheer] .s-arm-b { animation:s-cheer-b 700ms var(--ease-out) both; }
-.santa-house[data-pose=cheer] .s-arm-f { animation:s-cheer-f 700ms var(--ease-out) both; }
-.santa-house[data-pose=cheer] .s-all { animation:s-hop 900ms var(--ease-out) 2; }
-.santa-house:is([data-fx=win],[data-fx=big],[data-fx=xmas]) .sparks > g:not(.big) .spark,
-.santa-house:is([data-fx=big],[data-fx=xmas]) .big .spark { animation:s-spark 1.2s var(--ease-out) 3; }
-.santa-house:is([data-fx=big],[data-fx=xmas]) .s-hat { animation:s-hat 1.1s var(--ease-in-out) both; }
-.santa-house[data-fx=xmas] .sleigh { animation:s-sleigh 5s linear both; }
-.santa-house.is-paused * { animation-play-state:paused !important; }
-.santa-house.is-still *, .santa-house.is-still *::after { animation:none !important; }
-.santa-house.is-still .santa-bubble { transform:none; transition:opacity 150ms ease; }
-.scene-pause { position:absolute; right:clamp(10px,2cqw,20px); top:clamp(10px,2cqw,20px); display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:6px 14px 6px 12px; border-radius:16px; background:var(--cream); color:var(--berry-dark); font-size:.88rem; font-weight:800; border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); transition:background-color 150ms ease,color 150ms ease; }
-.scene-pause:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-.pause-mark { width:10px; height:12px; border-inline:3.5px solid currentColor; border-radius:1px; }
-.scene-pause[aria-pressed=true] { background:var(--pine); color:var(--snow); }
-.scene-pause[aria-pressed=true] .pause-mark { width:0; height:0; border-block:6px solid transparent; border-right:0; border-left:10px solid currentColor; border-radius:0; }
-.scene-pause:active { transform:scale(.96); }
-@media (hover:hover) and (pointer:fine) { .scene-pause:hover { background:var(--snow); } .scene-pause[aria-pressed=true]:hover { background:var(--pine); } }
-.draw-summary { display:flex; flex-direction:column; justify-content:space-between; }
-.draw-summary .season-top { flex:1; align-content:center; }
-@media(min-width:821px) { .draw-summary .jackpot { font-size:clamp(3.2rem,7.2vw,5.4rem); } .draw-summary .season-copy { padding:clamp(20px,3.3vw,37px) clamp(23px,3.3vw,37px) 0; } .draw-summary .season-bottom { margin-inline:clamp(23px,3.3vw,37px); } }
-.draw-summary .heading-with-art { margin-bottom:6px; }
-@keyframes s-snow { to { transform:translateY(104px); } }
-@keyframes s-flame { to { transform:scale(.94,1.08); } }
-@keyframes s-blink { 0%,94%,100% { transform:none; } 97% { transform:scaleY(.1); } }
-@keyframes s-wobble { from { transform:rotate(-2.5deg); } to { transform:rotate(2.5deg); } }
-@keyframes s-breathe { to { transform:scale(1.02,1.03); } }
-@keyframes s-swing-a { from { transform:rotate(16deg); } to { transform:rotate(-16deg); } }
-@keyframes s-swing-b { from { transform:rotate(-16deg); } to { transform:rotate(16deg); } }
-@keyframes s-bob { to { transform:translateY(-2.5px); } }
-@keyframes s-wave { 0%,100% { transform:none; } 18%,54% { transform:rotate(-150deg); } 36%,72% { transform:rotate(-118deg); } }
-@keyframes s-rub-b { from { transform:rotate(-24deg); } to { transform:rotate(-36deg); } }
-@keyframes s-rub-f { from { transform:rotate(24deg); } to { transform:rotate(36deg); } }
-@keyframes s-crank { 0%,100% { transform:rotate(-62deg); } 50% { transform:rotate(-104deg); } }
-@keyframes s-spin { to { transform:rotate(360deg); } }
-@keyframes s-pull { 0% { transform:rotate(-70deg); } 45% { transform:rotate(-128deg); } 100% { transform:rotate(-40deg); } }
-@keyframes s-ticket { 0% { opacity:0; transform:none; } 25% { opacity:1; } 70%,100% { opacity:1; transform:translate(-26px,-46px) rotate(-12deg); } }
-@keyframes s-cheer-b { 30%,100% { transform:rotate(140deg); } }
-@keyframes s-cheer-f { 30%,100% { transform:rotate(-140deg); } }
-@keyframes s-hop { 0%,45%,100% { transform:none; } 20% { transform:translateY(-7px); } }
-@keyframes s-hat { 0%,100% { transform:none; } 40% { transform:translate(4px,-34px) rotate(-24deg); } 70% { transform:translate(2px,-12px) rotate(-8deg); } }
-@keyframes s-spark { 0%,100% { opacity:0; transform:scale(.4); } 40% { opacity:1; transform:none; } }
-@keyframes s-sleigh { from { transform:translateX(-80px); } to { transform:translateX(190px); } }
-@media(prefers-reduced-motion:reduce) {
-  html:not(.motion-ok) .santa-house *, html:not(.motion-ok) .santa-house *::after { animation:none !important; }
-  html:not(.motion-ok) .santa-bubble { transform:none; transition:opacity 150ms ease; }
+html[data-mode=live] .winner-row { display: flex; flex-wrap: wrap; }
+html[data-mode=live] .winner-who { flex: 1 1 0; min-width: min-content; }
+html[data-mode=live] .winner-prize { margin-left: auto; max-width: 100%; white-space: normal; }
+html[data-mode=live] .winner-meta,html[data-mode=live] .winner-actions { flex: 0 0 100%; }
+html[data-mode=live] .winner-who strong { white-space: nowrap; }
+.winner-actions { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0 0 -6px; }
+.payout-badge { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 10px; border-radius: 999px; background: var(--cream); color: var(--ink); border: 2px solid var(--line); font-size: .81rem; font-weight: 750; white-space: nowrap; text-decoration: none; }
+.payout-badge[data-status=paid] { background: var(--mint); }
+.payout-badge[data-status=owed],.payout-badge[data-status=sending] { background: var(--butter); }
+.payout-badge[data-status=failed] { background: var(--rose); color: var(--berry-dark); }
+a.payout-badge { text-decoration: underline; text-underline-offset: 3px; }
+a.payout-badge::after { content: ''; position: absolute; inset: -10px -6px; }
+.live-wallet-form { display: grid; gap: 8px; margin: 0 0 6px; }
+.live-wallet-form .secondary { justify-self: start; }
+.ledger-row > strong a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 4px; }
+.proof-row { display: grid; gap: 2px; padding: 11px 0; border-bottom: 2px solid var(--edge); }
+.proof-row > span { color: var(--muted); font-size: .86rem; }
+.proof-value { color: var(--ink); font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: .84rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.proof-value a { color: var(--pine); text-underline-offset: 3px; }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 12px; }
+
+/* Dialogs: the only place a body may scroll, and only when the sheet is taller than a small screen */
+dialog { width: min(100% - 28px,480px); max-width: 100%; max-height: 88vh; max-height: 88dvh; border: var(--card-w) solid var(--line); border-radius: 25px; padding: 0; color: var(--ink); background: var(--snow); box-shadow: 0 6px 0 var(--line); overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgb(18 78 110 / .62); }
+.sheet-top { flex: none; justify-content: flex-start; padding: 12px 16px 13px; --berry-dark: var(--ink); background: var(--yellow); border-bottom: var(--card-w) solid var(--line); }
+.sheet-top .heading-with-art { flex: 1; }
+.sheet-top .spot-art { width: 38px; height: 38px; }
+.sheet-top h2 { font-size: 1.25rem; flex: 1; }
+.x { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--snow); color: var(--ink); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: 1.5rem; font-weight: 800; }
+.sheet-scroll { min-height: 0; overflow: auto; padding: 14px 20px 18px; overscroll-behavior: contain; }
+.modal-body h3 { color: var(--berry-dark); font-size: 1.05rem; }
+.modal-body p { overflow-wrap: anywhere; }
+.modal-body :is(p,h3)+:is(p,h3),.modal-body .ledger-row+p { margin-top: 12px; }
+.tier-list { display: grid; }
+.tier-row { min-width: 0; display: grid; align-content: start; gap: 3px; padding: 10px 0; border-bottom: 2px solid var(--edge); }
+.tier-row:first-child { padding-top: 0; }
+.tier-head { display: flex; align-items: baseline; gap: 6px 12px; justify-content: space-between; flex-wrap: wrap; }
+.tier-head h3 { margin: 0; color: var(--pine); font-size: 1rem; line-height: 1.3; }
+.tier-head time { color: var(--muted); font-size: .86rem; font-weight: 650; line-height: 1.4; }
+.tier-row .micro,.tier-note { margin: 0; font-size: .86rem; line-height: 1.4; }
+.modal-body .tier-list + .tier-note { margin-top: 10px; }
+/* The rules read in two columns on a wide screen, so the sheet does not need to scroll there */
+@media (min-width: 900px) {
+  dialog[data-type=rules] { width: min(100% - 48px,860px); }
+  dialog[data-type=rules] .modal-body { columns: 2; column-gap: 30px; }
+  dialog[data-type=rules] .modal-body h3 { break-after: avoid; }
+  dialog[data-type=rules] .modal-body p { break-inside: avoid; }
 }
-@media(max-width:820px) { .santa-house { --gap:15px; aspect-ratio:640/360; } }
-@media(max-width:555px) { .santa-house { --gap:12px; border-radius:22px; } .house-sign { left:3%; font-size:.78rem; } .sign-sub { display:none; } .santa-say { max-width:80%; } .santa-bubble { padding:6px 10px 7px; } .scene-pause { min-height:44px; padding:4px 11px 4px 10px; font-size:.8rem; } }
+
+/* Footer: a slim solid sticker bar */
+.bar { width: var(--shell); min-height: 44px; margin: 0 auto max(9px,env(safe-area-inset-bottom)); padding: 0 12px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--snow); color: var(--ink); border: var(--line-w) solid var(--line); border-radius: 16px; box-shadow: var(--edge-sm); font-size: .84rem; font-weight: 650; }
+.bar-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.bar .spot-art { width: 28px; height: 28px; }
+.footer-identity { display: flex; flex-wrap: wrap; gap: 0 .5em; line-height: 1.3; }
+.footer-identity > span + span::before { content: "·"; padding-right: .5em; }
+.bar .quiet-link { min-height: 44px; color: var(--ink); font-size: .86rem; white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .navline nav button:hover { background: var(--rose); }
+  .navline nav [aria-current=page]:hover { background: var(--yellow); }
+  .balance:hover { background: var(--snow); }
+  .secondary:hover:not(:disabled):not([aria-disabled=true]) { background: var(--cream); }
+  .primary:hover:not(:disabled) { background: var(--berry-dark); }
+  .quiet-link:hover,.back:hover { color: var(--ink); }
+  .chip:hover:not([aria-pressed=true]) { background: var(--rose); }
+}
+
+/* The draw room: inline SVG scene. The art keeps its floor at the bottom and its drum at the right; extra space is wall. */
+.scene { --sw: max(100cqw, 124cqh); --u: min(calc(var(--sw) / 640), calc(100cqh / 360)); position: relative; min-width: 0; min-height: 0; margin: 0; overflow: hidden; background: var(--rose); border: var(--card-w) solid var(--line); border-radius: 26px; box-shadow: var(--edge-lg); container-type: size; }
+.scene .house { position: absolute; right: 0; bottom: 0; display: block; width: var(--sw); height: 100%; overflow: visible; }
+.scene svg * { transform-box: view-box; }
+.h-rose { fill: var(--rose); } .h-snow { fill: var(--snow); } .h-cream { fill: var(--cream); } .h-pine { fill: var(--green); } .h-leaf { fill: var(--leaf); } .h-berry { fill: var(--berry); } .h-bd { fill: var(--berry-dark); } .h-ink { fill: var(--ink); }
+.h-yellow { fill: var(--yellow); } .h-pink { fill: var(--pink); } .h-wood { fill: var(--wood); } .h-wd { fill: var(--wood-dark); } .h-boot { fill: var(--boot); } .h-mint { fill: var(--mint); }
+/* Cartoon line: every drawn object carries the outline colour; .ns opts a detail out, .s-* recolour an inner line */
+.o, .o1, .o2, .ol { stroke: var(--line); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; } .o1 { stroke-width: 1.5; } .o2 { stroke-width: 2; } .ol { fill: none; }
+.ns { stroke: none; } .s-wood { stroke: var(--wood); } .s-pine { stroke: var(--green); } .s-yellow { stroke: var(--yellow); } .s-cream { stroke: var(--cream); } .s-pink { stroke: var(--pink); } .s-berry { stroke: var(--berry); }
+.house-sign { position: absolute; left: 12px; top: 12px; padding: .32em .85em .36em; border-radius: 12px; background: var(--cream); color: var(--berry-dark); font-size: clamp(.82rem,1.5vw,1.05rem); font-weight: 850; line-height: 1.2; white-space: nowrap; border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); }
+/* Bunting hangs across the spare wall of a tall scene */
+.bunting { position: absolute; left: 0; top: 62px; display: none; width: 100%; height: 46px; pointer-events: none; }
+@container (min-height: 380px) { .bunting { display: block; } }
+/* Caption: sits just above the drum; in a short scene it becomes a banner across the top wall, beside the pause button. */
+.caption { position: absolute; right: calc(var(--u) * 8); bottom: calc(var(--u) * 238); max-width: min(82%,340px); pointer-events: none; }
+.caption-bubble { position: relative; padding: 7px 12px 8px; border-radius: 14px; background: var(--snow); border: var(--line-w) solid var(--line); color: var(--ink); font-size: clamp(.82rem,1.3vw,1.02rem); font-weight: 750; line-height: 1.3; opacity: 0; transform: translateY(4px) scale(.96); transform-origin: 85% 100%; transition: opacity 200ms var(--ease-out),transform 200ms var(--ease-out); }
+.caption-bubble[data-show=true] { opacity: 1; transform: none; }
+.caption-tail { position: absolute; right: calc(var(--u) * 32); bottom: -8.5px; width: 12px; height: 12px; border-radius: 2px; background: var(--snow); border: solid var(--line); border-width: 0 var(--line-w) var(--line-w) 0; transform: rotate(45deg); }
+.caption-text { position: relative; }
+@container (max-height: 300px) {
+  .house-sign { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+  .caption { left: 8px; right: 146px; top: 8px; bottom: auto; max-width: none; }
+  .caption-bubble { width: fit-content; padding: 5px 10px 6px; font-size: .78rem; transform-origin: 0 0; }
+  .caption-tail { display: none; }
+}
+/* Part pivots in the SVG's own units */
+.drum-turn { transform-origin: 594px 244px; } .crank-turn { transform-origin: 556px 244px; } .flame { transform-origin: 238px 290px; } .ticket { transform-origin: 594px 220px; }
+.ticket, .spark { opacity: 0; }
+.scene .spark { transform-box: fill-box; transform-origin: center; }
+.sleigh { transform: translateX(-80px); }
+/* Loops: linear for constant motion, ease-in-out for swings (scene timing, exempt from the 300ms UI cap) */
+.snow { animation: s-snow 9s linear infinite; } .snow.b { animation-duration: 14s; }
+.flame { animation: s-flame 900ms var(--ease-in-out) infinite alternate; }
+.scene[data-pose=wiggle] .drum-turn { animation: s-wiggle 420ms var(--ease-in-out) infinite alternate; }
+.scene[data-pose=crank] :is(.drum-turn,.crank-turn) { animation: s-spin 800ms linear infinite; }
+.scene[data-pose=wait] :is(.drum-turn,.crank-turn) { animation: s-spin 4s linear infinite; }
+.scene[data-pose=pull] .ticket { animation: s-ticket 1s var(--ease-out) both; }
+/* The drawn ticket stays out of the drum for as long as the winner is on show */
+.scene:is([data-fx=win],[data-fx=big],[data-fx=xmas]) .ticket { opacity: 1; transform: translate(0,-64px) rotate(-8deg) scale(1.7); }
+.scene:is([data-fx=win],[data-fx=big],[data-fx=xmas]) .sparks > g:not(.big) .spark,
+.scene:is([data-fx=big],[data-fx=xmas]) .big .spark { animation: s-spark 1.2s var(--ease-out) 3; }
+.scene[data-fx=xmas] .sleigh { animation: s-sleigh 5s linear both; }
+.scene.is-paused * { animation-play-state: paused !important; }
+.scene.is-still *, .scene.is-still *::after { animation: none !important; }
+.scene.is-still .caption-bubble { transform: none; transition: opacity 150ms ease; }
+/* Still scene: the celebration is a held picture (sparks shown, nothing moves) */
+.scene.is-still:is([data-fx=win],[data-fx=big],[data-fx=xmas]) .sparks > g:not(.big) .spark,
+.scene.is-still:is([data-fx=big],[data-fx=xmas]) .big .spark { opacity: 1; }
+.scene-pause { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 14px 6px 12px; border-radius: 16px; background: var(--cream); color: var(--berry-dark); font-size: .88rem; font-weight: 800; border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); transition: background-color 150ms ease,color 150ms ease; }
+.pause-mark { width: 10px; height: 12px; border-inline: 3.5px solid currentColor; border-radius: 1px; }
+.scene-pause[aria-pressed=true] { background: var(--pine); color: var(--snow); }
+.scene-pause[aria-pressed=true] .pause-mark { width: 0; height: 0; border-block: 6px solid transparent; border-right: 0; border-left: 10px solid currentColor; border-radius: 0; }
+.scene-pause:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) { .scene-pause:hover { background: var(--snow); } .scene-pause[aria-pressed=true]:hover { background: var(--pine); } }
+@keyframes s-snow { to { transform: translateY(104px); } }
+@keyframes s-flame { to { transform: scale(.94,1.08); } }
+@keyframes s-wiggle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes s-spin { to { transform: rotate(360deg); } }
+@keyframes s-ticket { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 70%,100% { opacity: 1; transform: translate(0,-64px) rotate(-8deg) scale(1.7); } }
+@keyframes s-spark { 0%,100% { opacity: 0; transform: scale(.4); } 40% { opacity: 1; transform: none; } }
+@keyframes s-sleigh { from { transform: translateX(-80px); } to { transform: translateX(190px); } }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+  html:not(.motion-ok) .scene *, html:not(.motion-ok) .scene *::after { animation: none !important; }
+  html:not(.motion-ok) .caption-bubble { transform: none; transition: opacity 150ms ease; }
+}
+
+/* Short screens: tighter cards so the room keeps its share of the height */
+@media (max-height: 820px) {
+  .holder-copy { display: none; }
+  .draw-summary { padding: 12px 18px 6px; gap: 4px; }
+  .jackpot { font-size: clamp(2.6rem,4vw,3.4rem); }
+  .play { padding: 12px 18px; }
+  .panel { gap: 10px; }
+  .detail-head p.lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Narrow: the room on top, the cards in a row under it */
+@media (max-width: 899px) {
+  :root { --shell: min(100% - 32px, 760px); }
+  .draw-view { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; gap: 12px; }
+  .panel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .panel-actions { grid-column: 1/-1; }
+  .cloud.c1 { --w: 150px; top: 78px; } .cloud.c2 { --w: 130px; }
+  .navline { gap: 8px; }
+  .brand-word { font-size: 1.18rem; }
+  .brand-holly { width: 32px; height: 32px; }
+  .brand-bell { display: none; }
+  .navline nav button { padding-inline: 11px; font-size: .9rem; }
+  .balance { padding-inline: 10px; font-size: .86rem; }
+  .winner-tools .filter-row { display: none; }
+  .tier-select { display: grid; }
+  .winner-tools { flex-wrap: nowrap; }
+  .winner-tools .search-field { flex: 1 1 0; max-width: none; min-width: 0; }
+}
+@media (max-width: 555px) {
+  :root { --shell: calc(100% - 24px); }
+  .navline { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 9px 8px; padding: 7px 0 3px; min-height: 0; }
+  .brand { min-width: 0; min-height: 36px; gap: 4px; padding: 0 2px; }
+  .brand::after { content: ''; position: absolute; inset: -4px 0; }
+  .brand-word { font-size: clamp(1.08rem,5.2vw,1.3rem); }
+  .brand-holly { width: 28px; height: 28px; } .brand-bell { display: block; width: 22px; height: 25px; }
+  .balance { grid-column: 2; grid-row: 1; padding: 5px 9px; min-height: 36px; font-size: .8rem; }
+  .balance::after { content: ''; position: absolute; inset: -7px 0; }
+  .navline nav { grid-row: 2; grid-column: 1/-1; justify-self: start; margin: 0; gap: 6px; }
+  .navline nav button { min-height: 38px; padding: 4px 12px; font-size: .88rem; }
+  .navline nav button::after { content: ''; position: absolute; inset: -6px 0; }
+  main { padding: 8px 0 10px; }
+  .draw-view { gap: 9px; }
+  .draw-summary,.play,.detail,.scene { border-radius: 20px; }
+  .panel { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .draw-summary { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 2px 12px; padding: 8px 13px 4px; }
+  .draw-summary .spot-art { display: none; }
+  .draw-summary h1 { font-size: .95rem; }
+  .jackpot { font-size: clamp(2.1rem,10.5vw,2.7rem); }
+  .schedule { padding-top: 0; border-top: 0; font-size: .78rem; grid-template-columns: auto; justify-items: end; text-align: right; }
+  .schedule .clock { display: none; } .schedule strong { grid-column: 1; }
+  .token-pool { grid-column: 1/-1; font-size: .82rem; }
+  .summary-links { grid-column: 1/-1; }
+  .summary-links .quiet-link { position: relative; min-height: 26px; padding: 0; font-size: .84rem; }
+  .summary-links .quiet-link::after { content: ''; position: absolute; inset: -9px -4px; }
+  .play { padding: 8px 13px 9px; }
+  .ticket-head .spot-art { display: none; }
+  .holder-copy { display: none; }
+  .ticket-head h2 { font-size: .98rem; }
+  .holder-stub { margin-top: 3px; padding: 5px 11px; gap: 0; border-radius: 13px; }
+  .holder-stub > strong { font-size: 1rem; }
+  .stub-label { font-size: .74rem; }
+  .latest-summary { padding-top: 5px; gap: 0; }
+  .latest-summary > strong { font-size: .92rem; }
+  .feedback,.micro { font-size: .82rem; }
+  .live-holder { margin-top: 6px; min-height: 44px; padding-block: 6px; }
+  .live-change { position: relative; min-height: 30px; }
+  .live-change::after { content: ''; position: absolute; inset: -7px -4px; }
+  .house-sign { left: 8px; top: 8px; font-size: .78rem; }
+  .scene-pause { right: 8px; top: 8px; padding: 4px 11px 4px 10px; font-size: .8rem; }
+  .cloud.c1 { --w: 104px; left: auto; right: -26px; top: 4px; }
+  .cloud.c2 { --w: 92px; right: auto; left: -34px; top: 46%; }
+  .cloud.c3, .cloud.c4 { display: none; }
+  .hills { height: 60px; }
+  .detail { padding: 11px 12px 8px; }
+  .detail-head { margin-bottom: 7px; gap: 4px 10px; }
+  .detail-head .spot-art { width: 32px; height: 32px; }
+  .detail h1 { font-size: 1.45rem; }
+  .detail-head p { font-size: .84rem; }
+  .winner-summary div { padding: 2px 9px; border-radius: 11px; }
+  .winner-summary span { font-size: .7rem; } .winner-summary strong { font-size: .88rem; }
+  .winner-tools { margin-bottom: 7px; }
+  .winner-row { padding: 8px 12px; }
+  .winner-meta { font-size: .8rem; }
+  .ledger-row { padding: 7px 0; font-size: .92rem; }
+  .pool-sub { margin-top: 8px; }
+  .pager-row { margin-top: 5px; }
+  .pg-btn { padding-inline: 12px; }
+  .bar { min-height: 0; padding: 2px 10px 2px 9px; font-size: .72rem; border-radius: 14px; margin-bottom: max(7px,env(safe-area-inset-bottom)); }
+  .bar .spot-art { display: none; }
+  .bar .quiet-link { font-size: .8rem; }
+  dialog { width: 100%; margin: auto 0 0; max-height: 94vh; max-height: 94dvh; border-radius: 23px 23px 0 0; border-bottom: 0; }
+  .sheet-top { padding: 8px 13px; }
+  .sheet-top .spot-art { width: 32px; height: 32px; }
+  .sheet-scroll { padding: 12px 15px; }
+}
+@media (max-width: 555px) and (max-height: 700px) {
+  #latest-detail { display: none; }
+  .navline { padding-top: 6px; gap: 8px; }
+  main { padding: 6px 0 8px; }
+  .draw-view { gap: 7px; } .panel { gap: 7px; }
+  .play { padding: 6px 13px 7px; }
+  .holder-stub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .holder-stub #holder-status { flex-basis: 100%; }
+  .panel-actions .primary { min-height: 44px; padding-block: 8px; }
+  .bar { margin-bottom: max(6px,env(safe-area-inset-bottom)); }
+  .detail-head p.lead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 380px) { .brand-bell { display: none; } .balance { padding-inline: 7px; font-size: .76rem; } .jackpot [data-sol].small-amount { font-size: .5em; } }
+/* Live mode's wallet button is longer: the lettering gives way on phones */
+@media (max-width: 555px) { html[data-mode=live] .brand-word { font-size: clamp(.92rem,4.5vw,1.2rem); } }
+@media (max-width: 440px) { html[data-mode=live] .brand-bell { display: none; } html[data-mode=live] .balance { padding-inline: 7px; font-size: .76rem; } }
 
 /* Intro: a short automatic title sequence that plays over the already-loaded page, then removes itself */
-.intro { position:fixed; inset:0; z-index:60; overflow:hidden; display:grid; place-items:center; padding:24px; background:color-mix(in srgb,var(--sky) 92%,transparent); color:var(--ink); text-align:center; }
-.intro.is-out { pointer-events:none; }
-.intro-sky { position:absolute; inset:0; pointer-events:none; }
-.intro-sky i { position:absolute; top:-40px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:var(--snow); border:1.5px solid var(--line); animation:intro-fall var(--d) linear var(--l) infinite; }
-.intro-sky i:nth-child(3n) { background:var(--cream); }
-.intro-sky svg { position:absolute; top:-50px; left:var(--x); width:var(--s); height:var(--s); animation:intro-fall var(--d) linear var(--l) infinite; }
-.intro.is-hidden .intro-sky > *, .intro.is-hidden .intro-santa * { animation-play-state:paused; }
-@keyframes intro-fall { to { transform:translate3d(var(--dx),calc(100lvh + 100px),0) rotate(var(--r)); } }
-.intro-stage { position:relative; display:grid; justify-items:center; gap:clamp(10px,2vh,18px); max-width:min(92vw,760px); }
-.intro-santa { width:clamp(84px,12vw,128px); height:auto; overflow:visible; }
-.intro-santa * { transform-box:view-box; }
-.intro .s-arm-f { animation:s-wave 1.4s var(--ease-in-out) 900ms 2 both; }
-.intro-title { margin:0; padding:.06em .1em .12em; font-size:clamp(2.6rem,9vw,5.6rem); line-height:1.1; font-weight:900; letter-spacing:-.01em; text-wrap:balance; color:var(--snow); -webkit-text-stroke:.16em var(--line); paint-order:stroke fill; text-shadow:0 .07em 0 var(--line); }
-.intro-lines { list-style:none; margin:4px 0 0; padding:0; display:grid; gap:10px; justify-items:center; }
-.intro-lines li { padding:8px clamp(12px,3.6vw,18px); border-radius:999px; background:var(--snow); color:var(--ink); border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); font-size:clamp(.9rem,2.6vw,1.3rem); font-weight:800; line-height:1.25; }
-.intro-lines .grand { background:var(--yellow); }
-.intro-skip { position:absolute; right:max(12px,env(safe-area-inset-right)); bottom:max(12px,env(safe-area-inset-bottom)); min-height:44px; padding:6px 14px; border-radius:999px; background:var(--cream); color:var(--ink); border:var(--line-w) solid var(--line); box-shadow:var(--edge-sm); font-size:.9rem; font-weight:750; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
-.intro [data-step] { opacity:0; }
-@media(prefers-reduced-motion:reduce) { html:not(.motion-ok) .intro *, html:not(.motion-ok) .intro *::after { animation:none !important; } }
+.intro { position: fixed; inset: 0; z-index: 60; overflow: hidden; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb,var(--sky) 94%,transparent); color: var(--ink); text-align: center; }
+.intro.is-out { pointer-events: none; }
+.intro-sky { position: absolute; inset: 0; pointer-events: none; }
+.intro-sky i { position: absolute; top: -40px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: var(--snow); animation: intro-fall var(--d) linear var(--l) infinite; }
+.intro-sky svg { position: absolute; top: -50px; left: var(--x); width: var(--s); height: var(--s); animation: intro-fall var(--d) linear var(--l) infinite; }
+.intro.is-hidden .intro-sky > * { animation-play-state: paused; }
+@keyframes intro-fall { to { transform: translate3d(var(--dx),calc(100lvh + 100px),0) rotate(var(--r)); } }
+.intro-stage { position: relative; display: grid; justify-items: center; gap: clamp(8px,1.8vh,16px); max-width: min(94vw,820px); }
+.intro-title { display: grid; justify-items: center; row-gap: .16em; margin: 0; padding: .1em .2em; font-size: clamp(2.9rem,12.5vw,7rem); line-height: .98; font-weight: 900; letter-spacing: .03em; -webkit-text-stroke: .19em var(--line); paint-order: stroke fill; }
+.intro-title .it-a { position: relative; color: var(--snow); font-size: .74em; }
+.intro-title .it-b { color: var(--berry); }
+.intro-holly { position: absolute; top: 50%; width: 1.25em; height: 1.25em; }
+.intro-holly.l { right: 100%; margin-right: .5em; transform: translateY(-42%) rotate(-10deg); }
+.intro-holly.r { left: 100%; margin-left: .5em; transform: translateY(-42%) rotate(10deg) scaleX(-1); }
+.intro-bell { width: clamp(46px,7vw,74px); height: auto; margin-top: -4px; }
+.intro-lines { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 9px; justify-items: center; }
+.intro-lines li { padding: 7px clamp(12px,3.6vw,18px); border-radius: 999px; background: var(--snow); color: var(--ink); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: clamp(.88rem,2.4vw,1.22rem); font-weight: 800; line-height: 1.25; }
+.intro-lines .grand { background: var(--yellow); }
+.intro-skip { position: absolute; right: max(12px,env(safe-area-inset-right)); bottom: max(12px,env(safe-area-inset-bottom)); min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--cream); color: var(--ink); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: .9rem; font-weight: 750; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.intro [data-step] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { html:not(.motion-ok) .intro *, html:not(.motion-ok) .intro *::after { animation: none !important; } }
+
+/* Forced colours: lettering drops its drawn outline, and state is shown by system colours instead of fills */
+@media (forced-colors: active) {
+  .brand-word, .intro-title { -webkit-text-stroke: 0; paint-order: normal; }
+  .bw-a, .bw-b, .intro-title .it-a, .intro-title .it-b { color: CanvasText; }
+  .intro { background: Canvas; }
+  .navline nav [aria-current=page] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: -6px; }
+  .chip[aria-pressed=true], .scene-pause[aria-pressed=true] { border-color: Highlight; outline: 3px solid Highlight; outline-offset: -6px; }
+  button:focus-visible,a:focus-visible,select:focus-visible,[tabindex="-1"]:focus-visible,.search-field input:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+  .pg-btn[aria-disabled=true], .primary:disabled, .secondary:disabled { color: GrayText; border-color: GrayText; }
+  .sky-decor { display: none; }
+}
+
+/* One-screen shell needs room; when the window is too short or narrow for it (zoom, landscape phones), let the page scroll. */
+@media (max-height: 520px), (max-width: 319px) {
+  body { height: auto; min-height: 100dvh; overflow: auto; grid-template-rows: auto auto auto; }
+  .scene { min-height: 220px; }
+  .paged { overflow: visible; }
+}
+/* Header wraps to two rows before it can overflow sideways. */
+@media (max-width: 700px) { .navline { flex-wrap: wrap; row-gap: 6px; } .navline .brand { min-width: 0; } }
+/* No orphan separators when the footer wraps. */
+@media (max-width: 555px) { .footer-identity { flex-direction: column; gap: 0; } .footer-identity > span + span::before { content: none; } }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
 <symbol id="pl-bell" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="32" cy="54" r="5" fill="#d9413f"/>
-  <path d="M12 47q7-5 7-15 0-14 13-14t13 14q0 10 7 15 3 6-4 6H16q-7 0-4-6Z" fill="#f4b942"/>
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="32" cy="54" r="5" fill="#e8423f"/>
+  <path d="M12 47q7-5 7-15 0-14 13-14t13 14q0 10 7 15 3 6-4 6H16q-7 0-4-6Z" fill="#f6c443"/>
   <path d="M18 44h28" fill="none" stroke-width="2.5"/>
-  <path d="M32 17q-9-12-16-8-4 7 4 11 6 2 12-3Zm0 0q9-12 16-8 4 7-4 11-6 2-12-3Z" fill="#d9413f"/><circle cx="32" cy="17" r="4.5" fill="#d9413f"/>
+  <path d="M32 17q-9-12-16-8-4 7 4 11 6 2 12-3Zm0 0q9-12 16-8 4 7-4 11-6 2-12-3Z" fill="#e8423f"/><circle cx="32" cy="17" r="4.5" fill="#e8423f"/>
  </g>
 </symbol>
 <symbol id="pl-stocking" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M23 14v22q0 6-6 9-10 6-5 13t15 2l13-7q8-4 8-12V14Z" fill="#d9413f"/>
-  <path d="M15 46q-7 5-3 12 5 6 14 2-1-11-11-14Z" fill="#2f7a5d"/>
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M23 14v22q0 6-6 9-10 6-5 13t15 2l13-7q8-4 8-12V14Z" fill="#e8423f"/>
+  <path d="M15 46q-7 5-3 12 5 6 14 2-1-11-11-14Z" fill="#3fa34d"/>
   <rect x="18" y="7" width="35" height="13" rx="5" fill="#fff8ea"/>
-  <path d="m38 27 1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4Z" fill="#f4b942" stroke-width="2"/>
+  <path d="m38 27 1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4Z" fill="#f6c443" stroke-width="2"/>
  </g>
 </symbol>
 <symbol id="pl-gift" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M32 21q-9-14-17-9-5 7 5 9Zm0 0q9-14 17-9 5 7-5 9Z" fill="#d9413f"/>
-  <rect x="10" y="30" width="44" height="27" rx="4" fill="#2f7a5d"/><rect x="27" y="30" width="10" height="27" fill="#f4b942"/>
-  <rect x="6" y="20" width="52" height="13" rx="4" fill="#2f7a5d"/><rect x="26" y="20" width="12" height="13" fill="#f4b942"/>
-  <circle cx="32" cy="20" r="4.5" fill="#d9413f"/>
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M32 21q-9-14-17-9-5 7 5 9Zm0 0q9-14 17-9 5 7-5 9Z" fill="#e8423f"/>
+  <rect x="10" y="30" width="44" height="27" rx="4" fill="#3fa34d"/><rect x="27" y="30" width="10" height="27" fill="#f6c443"/>
+  <rect x="6" y="20" width="52" height="13" rx="4" fill="#3fa34d"/><rect x="26" y="20" width="12" height="13" fill="#f6c443"/>
+  <circle cx="32" cy="20" r="4.5" fill="#e8423f"/>
  </g>
 </symbol>
 <symbol id="pl-mittens" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
-  <g transform="translate(43 31) rotate(14) scale(-1.2 1.2)"><path d="M-9 13V-2q0-11 9-11t9 11v3q5-5 8-1t-4 10l-4 3Z" fill="#2f7a5d"/><rect x="-11" y="12" width="22" height="9" rx="3.5" fill="#fff8ea"/></g>
-  <g transform="translate(21 31) rotate(-14) scale(1.2)"><path d="M-9 13V-2q0-11 9-11t9 11v3q5-5 8-1t-4 10l-4 3Z" fill="#d9413f"/><rect x="-11" y="12" width="22" height="9" rx="3.5" fill="#fff8ea"/></g>
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+  <g transform="translate(43 31) rotate(14) scale(-1.2 1.2)"><path d="M-9 13V-2q0-11 9-11t9 11v3q5-5 8-1t-4 10l-4 3Z" fill="#3fa34d"/><rect x="-11" y="12" width="22" height="9" rx="3.5" fill="#fff8ea"/></g>
+  <g transform="translate(21 31) rotate(-14) scale(1.2)"><path d="M-9 13V-2q0-11 9-11t9 11v3q5-5 8-1t-4 10l-4 3Z" fill="#e8423f"/><rect x="-11" y="12" width="22" height="9" rx="3.5" fill="#fff8ea"/></g>
  </g>
 </symbol>
 <symbol id="pl-cookie" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="32" cy="33" r="24" fill="#c7773f"/>
   <g fill="#4a2c33" stroke="none"><circle cx="23" cy="25" r="3.5"/><circle cx="40" cy="23" r="3"/><circle cx="43" cy="39" r="3.5"/><circle cx="27" cy="43" r="3"/><circle cx="33" cy="33" r="2.5"/></g>
  </g>
 </symbol>
 <symbol id="pl-wreath" viewBox="0 0 64 64">
  <g stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="32" cy="36" r="18" fill="none" stroke="#6b2430" stroke-width="16"/><circle cx="32" cy="36" r="18" fill="none" stroke="#2f7a5d" stroke-width="10"/>
-  <g stroke="#6b2430" stroke-width="2"><circle cx="16" cy="43" r="3.4" fill="#d9413f"/><circle cx="48" cy="43" r="3.4" fill="#d9413f"/><circle cx="32" cy="54" r="3.4" fill="#f4b942"/><circle cx="15" cy="30" r="2.8" fill="#f4b942"/><circle cx="49" cy="30" r="2.8" fill="#f4b942"/></g>
-  <g stroke="#6b2430" stroke-width="3"><path d="m32 17-7 12 7-3 7 3Z" fill="#d9413f"/><path d="M32 17q-9-12-16-8-4 7 4 11 6 2 12-3Zm0 0q9-12 16-8 4 7-4 11-6 2-12-3Z" fill="#d9413f"/><circle cx="32" cy="17" r="4.5" fill="#d9413f"/></g>
+  <circle cx="32" cy="36" r="18" fill="none" stroke="#2a1215" stroke-width="16"/><circle cx="32" cy="36" r="18" fill="none" stroke="#3fa34d" stroke-width="10"/>
+  <g stroke="#2a1215" stroke-width="2"><circle cx="16" cy="43" r="3.4" fill="#e8423f"/><circle cx="48" cy="43" r="3.4" fill="#e8423f"/><circle cx="32" cy="54" r="3.4" fill="#f6c443"/><circle cx="15" cy="30" r="2.8" fill="#f6c443"/><circle cx="49" cy="30" r="2.8" fill="#f6c443"/></g>
+  <g stroke="#2a1215" stroke-width="3"><path d="m32 17-7 12 7-3 7 3Z" fill="#e8423f"/><path d="M32 17q-9-12-16-8-4 7 4 11 6 2 12-3Zm0 0q9-12 16-8 4 7-4 11-6 2-12-3Z" fill="#e8423f"/><circle cx="32" cy="17" r="4.5" fill="#e8423f"/></g>
  </g>
 </symbol>
 <symbol id="pl-holly" viewBox="0 0 64 64">
- <g stroke="#6b2430" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M30 41Q13 45 4 30q7 0 7-7 6 3 9-4 10 7 10 22Z" fill="#2f7a5d"/><path d="M34 41q17 4 26-11-7 0-7-7-6 3-9-4-10 7-10 22Z" fill="#2f7a5d"/>
+ <g stroke="#2a1215" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30 41Q13 45 4 30q7 0 7-7 6 3 9-4 10 7 10 22Z" fill="#3fa34d"/><path d="M34 41q17 4 26-11-7 0-7-7-6 3-9-4-10 7-10 22Z" fill="#3fa34d"/>
   <path d="M27 37 14 28m23 9 13-9" fill="none" stroke-width="2"/>
-  <circle cx="25" cy="45" r="6.5" fill="#d9413f"/><circle cx="39" cy="45" r="6.5" fill="#d9413f"/><circle cx="32" cy="53" r="6.5" fill="#d9413f"/>
+  <circle cx="25" cy="45" r="6.5" fill="#e8423f"/><circle cx="39" cy="45" r="6.5" fill="#e8423f"/><circle cx="32" cy="53" r="6.5" fill="#e8423f"/>
   <g fill="#fff" stroke="none"><circle cx="23" cy="43" r="1.6"/><circle cx="37" cy="43" r="1.6"/><circle cx="30" cy="51" r="1.6"/></g>
  </g>
 </symbol>
 <symbol id="pl-snow" viewBox="0 0 64 64">
  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <g stroke="#6b2430" stroke-width="9.5"><g id="pl-snow-flake"><path id="pl-snow-spoke" d="M32 32V9m-7 6 7 6 7-6"/>
+  <g stroke="#2a1215" stroke-width="9.5"><g id="pl-snow-flake"><path id="pl-snow-spoke" d="M32 32V9m-7 6 7 6 7-6"/>
   <use href="#pl-snow-spoke" transform="rotate(60 32 32)"/><use href="#pl-snow-spoke" transform="rotate(120 32 32)"/><use href="#pl-snow-spoke" transform="rotate(180 32 32)"/><use href="#pl-snow-spoke" transform="rotate(240 32 32)"/><use href="#pl-snow-spoke" transform="rotate(300 32 32)"/></g></g>
   <use href="#pl-snow-flake" stroke="#fff" stroke-width="4.5"/>
  </g>
 </symbol>
 </defs></svg>
-<div class="page-snow" aria-hidden="true"></div>
+<div class="sky-decor" aria-hidden="true">
+  <svg class="cloud c1" viewBox="0 0 200 80" focusable="false"><path d="M0 50h30V30h40V10h70v20h30v20h30v30H0Z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 200 80" focusable="false"><path d="M0 40h40V20h50V0h60v20h50v30h-30v30H30V60H0Z"/></svg>
+  <svg class="cloud c3" viewBox="0 0 200 80" focusable="false"><path d="M0 40h40V20h50V0h60v20h50v30h-30v30H30V60H0Z"/></svg>
+  <svg class="cloud c4" viewBox="0 0 200 80" focusable="false"><path d="M0 50h30V30h40V10h70v20h30v20h30v30H0Z"/></svg>
+  <svg class="hills" viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false"><path fill="#fff" d="M0 44C220 4 430 62 720 36S1210 2 1440 34v106H0Z"/><path fill="#d9f0fb" d="M0 100c280-26 520 14 800-8s450-18 640 2v46H0Z"/></svg>
+</div>
 <a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="navline">
-  <a class="brand" data-view="room" href="#room" aria-label="CLAUDEMAS RAFFLE home"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-bell"/></svg><span>CLAUDEMAS RAFFLE</span></a>
+  <a class="brand" data-view="room" href="#room" aria-label="Merry Claudemas · CLAUDEMAS RAFFLE home"><svg class="brand-holly" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg><span class="brand-word"><span class="bw-a">Merry</span> <span class="bw-b">Claudemas</span></span><svg class="brand-bell" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-bell"/></svg></a>
+  <span class="hdr-cloud" aria-hidden="true"><svg viewBox="0 0 200 80" focusable="false"><path d="M0 50h30V30h40V10h70v20h30v20h30v30H0Z"/></svg></span>
   <nav aria-label="Main navigation"><button type="button" data-view="room" aria-current="page">Draws</button><button type="button" data-view="winners">Winners</button><button type="button" data-view="tickets">My tickets<span id="ticket-count"></span></button></nav>
   <button class="balance" id="wallet-open" type="button" aria-haspopup="dialog">Demo wallet</button>
-</div><div class="holiday-cord" aria-hidden="true"><svg width="100%" height="16" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="felt-cord" width="142" height="16" patternUnits="userSpaceOnUse"><path d="M0 2q35 8 71 0t71 0" fill="none" stroke="#6b2430" stroke-width="1.8"/><g stroke="#6b2430" stroke-width="1.4"><ellipse cx="26.8" cy="8.4" rx="2.7" ry="3.2" fill="#d9413f"/><ellipse cx="62" cy="6.6" rx="2.7" ry="3.2" fill="#f4b942"/><ellipse cx="97.8" cy="4.6" rx="2.7" ry="3.2" fill="#2f7a5d"/><ellipse cx="134" cy="4.6" rx="2.7" ry="3.2" fill="#f29a9a"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#felt-cord)"/></svg></div></header>
+</div></header>
 <main class="stage" id="content" tabindex="-1"><div id="error-banner" role="alert" hidden></div>
-<section class="view" id="room" aria-labelledby="jackpot-title">
-  <figure class="santa-house" id="santa-house" aria-labelledby="house-sign"><svg class="house" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Santa Claude’s house: a cosy felt cottage room with a fireplace and stockings, a decorated tree, a desk with the long nice list, a snowy window and the brass ticket drum Santa turns for every draw." focusable="false">
+<section class="view draw-view" id="room" aria-labelledby="jackpot-title">
+  <figure class="scene" id="scene" aria-labelledby="house-sign"><svg class="house" viewBox="0 0 640 360" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="The draw room: a cosy cottage room with a fireplace and stockings, a decorated tree, wrapped presents, a desk with a long list, a snowy window and the brass ticket drum that spins for every draw." focusable="false">
 <defs><clipPath id="h-pane"><rect x="46" y="56" width="100" height="100" rx="6"/></clipPath><pattern id="h-paper" width="28" height="28" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="4" height="4" fill="#ffc7c1"/><rect x="19" y="19" width="4" height="4" fill="#ffc7c1"/></pattern><g id="h-flakes" class="h-snow"><circle cx="58" cy="62" r="2.4"/><circle cx="80" cy="90" r="2"/><circle cx="104" cy="70" r="2.6"/><circle cx="128" cy="100" r="2"/><circle cx="66" cy="122" r="2.4"/><circle cx="94" cy="142" r="2"/><circle cx="138" cy="130" r="2.6"/><circle cx="116" cy="152" r="2.2"/><circle cx="74" cy="78" r="1.6"/><circle cx="122" cy="64" r="1.8"/></g><path id="h-star" d="M0-9 2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4Z"/></defs>
-<rect width="640" height="300" class="h-rose"/><rect width="640" height="300" fill="url(#h-paper)"/>
-<rect y="236" width="640" height="64" class="h-pink"/><path d="M-4 236h648" class="ol"/>
-<rect y="300" width="640" height="60" fill="#eda95f"/><path d="M0 320h640M0 340h640M80 300v20M210 320v20M350 300v20M470 320v20M590 300v20M140 340v20M400 340v20" fill="none" class="s-wood" stroke-width="2.5"/><rect x="-4" y="292" width="648" height="9" class="h-wood o"/>
+<rect x="-1400" y="-1400" width="3440" height="1700" class="h-rose"/><rect x="-1400" y="-1400" width="3440" height="1700" fill="url(#h-paper)"/>
+<rect x="-1400" y="236" width="3440" height="64" class="h-pink"/><path d="M-1400 236h3440" class="ol"/>
+<rect x="-1400" y="300" width="3440" height="60" fill="#eda95f"/><path d="M-1400 320h3440M-1400 340h3440M-340 300v20M-200 320v20M-60 340v20M80 300v20M210 320v20M350 300v20M470 320v20M590 300v20M140 340v20M400 340v20" fill="none" class="s-wood" stroke-width="2.5"/><rect x="-1400" y="292" width="3440" height="9" class="h-wood o"/>
 <ellipse cx="330" cy="337" rx="205" ry="17" class="h-berry o"/><ellipse cx="330" cy="337" rx="189" ry="9.5" fill="none" class="s-cream" stroke-width="3"/>
 <g class="o"><rect x="34" y="44" width="124" height="124" rx="12" class="h-wood"/><rect x="46" y="56" width="100" height="100" rx="6" fill="#c9eef4"/>
 <g clip-path="url(#h-pane)" class="ns"><g class="snow"><use href="#h-flakes"/><use href="#h-flakes" y="-104"/></g><g class="snow b"><use href="#h-flakes" x="11" y="-48"/><use href="#h-flakes" x="11" y="-152"/></g>
@@ -587,17 +610,21 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
 <g transform="translate(186 158)" class="o2"><path d="M3 8h15v22q0 4 3 6l6 4q4 5 0 9t-9 0l-11-8q-5-3-5-10Z" class="h-berry"/><rect y="3" width="21" height="9" rx="3" class="h-cream"/></g>
 <g transform="translate(227 158)" class="o2"><path d="M3 8h15v22q0 4 3 6l6 4q4 5 0 9t-9 0l-11-8q-5-3-5-10Z" class="h-pine"/><rect y="3" width="21" height="9" rx="3" class="h-cream"/></g>
 <g transform="translate(268 158)" class="o2"><path d="M3 8h15v22q0 4 3 6l6 4q4 5 0 9t-9 0l-11-8q-5-3-5-10Z" class="h-yellow"/><rect y="3" width="21" height="9" rx="3" class="h-cream"/></g></g>
-<g class="o"><rect x="358" y="254" width="12" height="26" class="h-wd"/><path d="M364 182q-18 28-46 66q-4 8 5 8h82q9 0 5-8q-28-38-46-66Z" class="h-pine"/><path d="M364 146q-14 22-38 54q-4 7 4 7h68q8 0 4-7q-24-32-38-54Z" fill="#3c9070"/><path d="M364 118q-10 16-28 44q-3 6 4 6h48q7 0 4-6q-18-28-28-44Z" class="h-pine"/>
+<g class="o"><rect x="358" y="254" width="12" height="26" class="h-wd"/><path d="M364 182q-18 28-46 66q-4 8 5 8h82q9 0 5-8q-28-38-46-66Z" class="h-pine"/><path d="M364 146q-14 22-38 54q-4 7 4 7h68q8 0 4-7q-24-32-38-54Z" class="h-leaf"/><path d="M364 118q-10 16-28 44q-3 6 4 6h48q7 0 4-6q-18-28-28-44Z" class="h-pine"/>
 <path d="M344 158q20 8 40-2M336 197q28 12 56-2M328 238q36 14 72-2" fill="none" class="s-yellow" stroke-width="3"/>
 <g class="o2"><circle cx="350" cy="186" r="5" class="h-berry"/><circle cx="380" cy="216" r="5" class="h-berry"/><circle cx="342" cy="228" r="5" class="h-pink"/><circle cx="392" cy="246" r="5" class="h-cream"/><circle cx="374" cy="176" r="4.5" class="h-cream"/><circle cx="360" cy="246" r="5" class="h-berry"/><circle cx="366" cy="150" r="4" class="h-berry"/>
 <path d="M364 98l4.9 9.6 10.6 1.6-7.7 7.4 1.8 10.6-9.6-5-9.6 5 1.8-10.6-7.7-7.4 10.6-1.6Z" class="h-yellow"/></g>
 <path d="M344 276h40l-4 22h-32Z" class="h-wood"/><path d="M347 284h34" fill="none" class="s-yellow" stroke-width="2.5"/>
 <rect x="318" y="276" width="24" height="20" rx="3" class="h-berry"/><path d="M330 277v18M319 285h22" fill="none" class="s-cream" stroke-width="3.5"/><rect x="318" y="276" width="24" height="20" rx="3" fill="none"/>
-<rect x="386" y="281" width="22" height="15" rx="3" fill="#3c9070"/><path d="M397 282v13" fill="none" class="s-yellow" stroke-width="3.5"/><rect x="386" y="281" width="22" height="15" rx="3" fill="none"/></g>
+<rect x="386" y="281" width="22" height="15" rx="3" class="h-leaf"/><path d="M397 282v13" fill="none" class="s-yellow" stroke-width="3.5"/><rect x="386" y="281" width="22" height="15" rx="3" fill="none"/></g>
 <g class="o"><rect x="430" y="234" width="8" height="62" rx="3" class="h-wd"/><rect x="510" y="234" width="8" height="62" rx="3" class="h-wd"/><rect x="444" y="234" width="60" height="16" rx="4" class="h-wood"/>
 <g class="o2"><rect x="430" y="212" width="12" height="12" rx="3" class="h-ink"/><path d="M438 213q4-20 17-26-4 14-15 26Z" class="h-snow"/><rect x="507" y="203" width="8" height="21" rx="2" class="h-cream"/><path d="M511 191q6 7 0 12-6-5 0-12Z" class="h-yellow"/></g>
 <rect x="424" y="224" width="100" height="12" rx="4" class="h-wd"/>
 <path d="M462 219h28v66q0 12-10 18l-8 6h-56q-10 0-10-7t10-7h46q4 0 4-6v-64q0-6-4-6Z" class="h-cream"/><rect x="452" y="213" width="46" height="11" rx="5.5" class="h-cream"/><path d="M469 246h14M469 256h14M469 266h11M469 276h14M420 309h34" fill="none" class="s-pink" stroke-width="2.5"/></g>
+<g class="o"><rect x="44" y="258" width="50" height="46" rx="4" class="h-pine"/><rect x="64" y="258" width="10" height="46" class="h-yellow o2"/><path d="M69 258q-14-16-20-7t20 7q14-16 20-7t-20 7Z" class="h-berry"/><rect x="100" y="274" width="40" height="30" rx="4" class="h-berry"/><rect x="116" y="274" width="8" height="30" class="h-cream o2"/><path d="M120 274q-10-12-15-5t15 5q10-12 15-5t-15 5Z" class="h-yellow"/><rect x="143" y="284" width="24" height="20" rx="3" class="h-yellow"/><path d="M155 285v18" fill="none" class="s-berry" stroke-width="4"/><rect x="143" y="284" width="24" height="20" rx="3" fill="none"/></g>
+<use href="#pl-wreath" x="197" y="40" width="82" height="82"/>
+<g class="o"><rect x="428" y="146" width="104" height="9" rx="3" class="h-wd"/><rect x="492" y="122" width="30" height="24" rx="3" class="h-berry"/><rect x="503" y="122" width="8" height="24" class="h-cream o2"/><path d="M507 122q-9-11-14-5t14 5q9-11 14-5t-14 5Z" class="h-pine"/></g><use href="#pl-gift" x="434" y="94" width="56" height="56"/>
+<g class="marks"><g transform="translate(404 112) scale(.7)"><use href="#h-star" class="o2 h-yellow"/></g><g transform="translate(326 126) scale(.55)"><use href="#h-star" class="o2 h-snow"/></g><g transform="translate(182 58) scale(.6)"><use href="#h-star" class="o2 h-yellow"/></g><g transform="translate(296 70) scale(.5)"><use href="#h-star" class="o2 h-snow"/></g><g transform="translate(22 214) scale(.6)"><use href="#h-star" class="o2 h-yellow"/></g></g>
 <g class="o"><path d="M572 298l19-48M616 298l-19-48" fill="none" stroke-width="12"/><path d="M572 298l19-48M616 298l-19-48" fill="none" class="s-wood" stroke-width="6"/><rect x="560" y="292" width="70" height="8" rx="4" class="h-wd"/>
 <g class="drum-turn"><circle cx="594" cy="244" r="36" class="h-yellow"/><circle cx="594" cy="244" r="26" class="h-cream"/>
 <g class="o1"><rect x="578" y="246" width="12" height="7" rx="1.5" class="h-pink" transform="rotate(-18 584 249)"/><rect x="596" y="250" width="12" height="7" rx="1.5" class="h-mint" transform="rotate(14 602 253)"/><rect x="586" y="256" width="12" height="7" rx="1.5" class="h-yellow" transform="rotate(4 592 259)"/><rect x="598" y="232" width="12" height="7" rx="1.5" class="h-pink" transform="rotate(30 604 235)"/></g>
@@ -607,57 +634,35 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
 <g class="sparks"><g transform="translate(560 166)"><use href="#h-star" class="spark o2 h-yellow"/></g><g transform="translate(614 154)"><use href="#h-star" class="spark o2 h-snow" style="animation-delay:.08s"/></g><g transform="translate(628 196)"><use href="#h-star" class="spark o2 h-yellow" style="animation-delay:.16s"/></g><g transform="translate(588 128)"><use href="#h-star" class="spark o2 h-snow" style="animation-delay:.24s"/></g>
 <g class="big"><g transform="translate(470 140)"><use href="#h-star" class="spark o2 h-yellow" style="animation-delay:.12s"/></g><g transform="translate(530 110)"><use href="#h-star" class="spark o2 h-snow" style="animation-delay:.2s"/></g><g transform="translate(440 180)"><use href="#h-star" class="spark o2 h-berry" style="animation-delay:.28s"/></g><g transform="translate(620 112)"><use href="#h-star" class="spark o2 h-berry" style="animation-delay:.04s"/></g></g></g>
 </svg>
-<figcaption class="house-sign" id="house-sign">Merry Claudemas!<span class="sign-sub"> · Santa Claude’s house</span></figcaption>
-<button type="button" class="santa" id="santa" aria-label="Santa Claude. Say hello"><svg viewBox="0 0 80 120" aria-hidden="true" focusable="false"><g class="s-all">
-<g class="s-leg-b"><rect x="30" y="82" width="9" height="21" rx="4" class="h-berry"/><path d="M29 100h10q7 2 8 6t-3 5H29q-3 0-3-3v-5q0-3 3-3Z" class="h-boot"/></g>
-<g class="s-leg-f"><rect x="41" y="82" width="9" height="21" rx="4" class="h-berry"/><path d="M40 100h10q7 2 8 6t-3 5H40q-3 0-3-3v-5q0-3 3-3Z" class="h-boot"/></g>
-<g class="s-up"><g class="s-arm-b"><path d="M23 51q-4 1-5 8l-2 15q0 4 4 4h3q3 0 3-3l3-18Z" class="h-berry"/><circle cx="19.5" cy="80" r="5.5" class="h-pine"/></g>
-<path d="M22 56q-2 22 2 34 16 5 32 0 4-12 2-34-18-6-36 0Z" class="h-berry"/><path d="M22.6 76q17.4 4 34.8 0l.3 7q-17.7 4-35.4 0Z" class="h-boot"/><rect x="36" y="75.5" width="8" height="8" rx="1" class="h-yellow" stroke-width="1.8"/>
-<g class="s-arm-f"><path d="M56 51q4 1 5 8l2 15q0 4-4 4h-3q-3 0-3-3l-2-18Z" class="h-berry"/><circle cx="59.5" cy="80" r="5.5" class="h-pine"/></g>
-<g class="s-head"><path d="M24.2 32.8q-.3-12.9 15.6-13.2 16.3.2 16 13.6 0 12.9-15.8 13.2-15.7-.2-15.8-13.6Z" class="h-skin"/><circle cx="30" cy="37.6" r="3" class="h-pink ns"/><circle cx="50" cy="37.6" r="3" class="h-pink ns"/><g class="s-eyes ns"><ellipse cx="34.4" cy="32.4" rx="1.6" ry="2.3" fill="#2b1b1f"/><ellipse cx="45.6" cy="32.4" rx="1.6" ry="2.3" fill="#2b1b1f"/><circle cx="34.9" cy="31.6" r=".6" class="h-snow"/><circle cx="46.1" cy="31.6" r=".6" class="h-snow"/></g>
-<g class="s-beard"><path d="M24 35.5q-2.2 16.3 8.3 20.3 7.6 2.9 15.1 0 10.7-4.1 8.4-20.3-4.3 6-16 6-11.5 0-15.8-6Z" class="h-cream"/><path d="M32.1 49.6q2.2 2.6 4.5 0 2.6 2.9 5.2 0 2.4 2.6 4.6 0" fill="none" stroke-width="1.4"/><path d="M35.8 43.8q4.1 3.2 8.4 0" fill="none" stroke-width="1.5"/></g>
-<path d="M30.5 40.6q4.5-4 9.3-.7 5-3.3 9.5.7-4.3 2.9-9.5 1-5 1.9-9.3-1Z" class="h-cream" stroke-width="1.8"/><circle cx="40" cy="38.2" r="2.4" fill="#ee7f78" stroke-width="1.6"/>
-<g class="s-hat"><path d="M24.5 24.4q.9-16.3 16.9-18.4 12.9-.9 20 10.1l-5.5 3.8q-4.3-6.4-11-5.3-9.6 1.9-9.6 10.8Z" class="h-berry"/><path d="M22.3 22.7q17.5-3.8 35.6 0 1.9.5 1.5 3.3-.3 2.6-2.2 2.9-17.2-3.4-34.4 0-2.1-.2-2.4-2.9-.2-2.8 1.9-3.3Z" class="h-cream"/><circle cx="62.4" cy="17.5" r="4.6" class="h-cream"/></g></g></g></g></svg></button>
-<div class="santa-say" id="santa-bubble" aria-hidden="true"><div class="santa-bubble" data-show="false"><span class="santa-tail" id="santa-tail"></span><span class="santa-text" id="santa-say"></span></div></div>
-<p class="sr-only" id="santa-live" aria-live="polite"></p>
+<svg class="bunting" aria-hidden="true" focusable="false"><defs><pattern id="bunting-run" width="180" height="46" patternUnits="userSpaceOnUse"><g stroke="#2a1215" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M13 9h34L30 40Z" fill="#e8423f"/><path d="M73 9h34L90 40Z" fill="#3fa34d"/><path d="M133 9h34l-17 31Z" fill="#f6c443"/><path d="M0 5q30 9 60 0t60 0 60 0" fill="none"/></g></pattern></defs><rect width="100%" height="46" fill="url(#bunting-run)"/></svg>
+<figcaption class="house-sign" id="house-sign">Merry Claudemas!</figcaption>
+<div class="caption" id="scene-caption" aria-hidden="true"><div class="caption-bubble" data-show="false"><span class="caption-tail"></span><span class="caption-text" id="caption-text"></span></div></div>
+<p class="sr-only" id="scene-live" aria-live="polite"></p>
 <button type="button" class="scene-pause" id="scene-pause" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span><span class="pause-label">Pause scene</span></button>
 </figure>
-  <div class="draw-layout">
+  <div class="panel">
     <header class="draw-summary">
-      <div class="season-top"><div class="season-copy">
-        <div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-holly"/></svg><h1 id="jackpot-title">Creator fee pool</h1></div><div class="jackpot"><span data-sol>—</span><span class="unit">SOL</span></div>
-        <p class="token-pool">Next winner gets <strong id="prize-now">—</strong> · 20% of the pool.</p>
-      </div></div>
-      <div class="season-bottom"><p class="schedule"><span class="clock" aria-hidden="true"></span><span>Next 10-minute draw</span><strong><time id="next-time">—</time> <span class="countdown" id="countdown" aria-hidden="true"></span></strong></p><button class="quiet-link" type="button" data-view="pool">Pool details</button></div>
+      <div class="pool-main"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg><h1 id="jackpot-title">Creator fee pool</h1></div><div class="jackpot"><span data-sol>—</span><span class="unit">SOL</span></div></div>
+      <p class="schedule"><span class="clock" aria-hidden="true"></span><span>Next 10-minute draw</span><strong><time id="next-time">—</time> <span class="countdown" id="countdown" aria-hidden="true"></span></strong></p>
+      <p class="token-pool">Next winner gets <strong id="prize-now">—</strong> · 20% of the pool.</p>
+      <div class="summary-links"><button class="quiet-link" type="button" data-view="pool">Pool details</button><button class="quiet-link" type="button" id="schedule-open" aria-haspopup="dialog">Draw schedule</button></div>
     </header>
     <section class="play holder-card" aria-labelledby="holder-title">
-      <div class="ticket-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-stocking"/></svg><h2 id="holder-title">Your automatic ticket</h2></div></div>
+      <div class="ticket-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-stocking"/></svg><h2 id="holder-title">Your automatic ticket</h2></div></div>
       <p class="holder-copy">One ticket per eligible wallet at each 10-minute draw.</p>
       <div class="holder-stub"><span class="stub-label">Sample holder</span><strong id="holder-name">Your demo wallet</strong><span id="holder-status" class="micro">Checking eligibility…</span></div>
       <div class="latest-summary"><strong id="latest-winner">First winner pending</strong><span id="latest-detail" class="micro">The winner appears here after the draw.</span></div>
-      <button class="primary" type="button" id="preview-draw" disabled>Try the next demo draw</button>
-      <p class="feedback" id="draw-feedback" role="status"></p>
     </section>
+    <div class="panel-actions"><button class="primary" type="button" id="preview-draw" disabled>Try the next demo draw</button><p class="feedback" id="draw-feedback" role="status"></p></div>
   </div>
-  <section class="detail recent-card" aria-labelledby="recent-title">
-    <div class="recent-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-gift"/></svg><h2 id="recent-title">Recent winners</h2></div><button type="button" class="quiet-link" data-view="winners">See every winner</button></div>
-    <ol class="winner-list" id="recent-winners"></ol>
-  </section>
-  <section class="detail tier-card" aria-labelledby="schedule-title">
-    <div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-wreath"/></svg><h2 id="schedule-title">Draw calendar</h2></div>
-    <div class="tier-list" id="tier-list"></div>
-    <p class="micro tier-note">Times are shown in Manila time. Longer draws pick preview winners. Their entry and prize rules are pending.</p>
-  </section>
 </section>
 <section class="view detail" id="tickets" aria-labelledby="tickets-title" hidden>
-  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-mittens"/></svg><h1 id="tickets-title">My tickets</h1></div><p id="ticket-total">Your sample wallet’s automatic entries.</p></div>
-  <div id="ticket-list"></div>
-  <button type="button" class="quiet-link" id="more-tickets" hidden>Show earlier tickets</button>
-  <p class="tickets-foot"><button type="button" class="quiet-link" data-view="winners">See every winner</button></p>
+  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-mittens"/></svg><h1 id="tickets-title">My tickets</h1></div><p id="ticket-total">Your sample wallet’s automatic entries.</p></div>
+  <div class="paged" id="ticket-list"></div>
+  <div class="pager-row" id="ticket-pager"><button type="button" class="quiet-link" data-view="winners">See every winner</button></div>
 </section>
 <section class="view detail winners-view" id="winners" aria-labelledby="winners-title" hidden>
-  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-wreath"/></svg><h1 id="winners-title">Winners</h1></div><p>Every winner, newest first. Each draw picks one ticket at random from that cutoff’s holder tickets. 10-minute winners get 20% of the pool; hourly, daily and Christmas picks are previews until their prizes are set.</p></div>
-  <div class="winner-summary" id="winner-summary"></div>
+  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-wreath"/></svg><h1 id="winners-title">Winners</h1></div><div class="winner-summary" id="winner-summary"></div><p class="lead">Every winner, newest first. Each draw picks one ticket at random from that cutoff’s holder tickets. 10-minute winners get 20% of the pool; hourly, daily and Christmas picks are previews until their prizes are set.</p></div>
   <div class="winner-tools">
     <div class="filter-row" role="group" aria-label="Show winners from">
       <button type="button" class="chip" data-tier="all" aria-pressed="true">All draws</button>
@@ -666,23 +671,26 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       <button type="button" class="chip" data-tier="daily" aria-pressed="false">Daily</button>
       <button type="button" class="chip" data-tier="christmas" aria-pressed="false">Christmas</button>
     </div>
+    <label class="search-field tier-select"><span>Show winners from</span><select id="winner-tier"><option value="all">All draws</option><option value="tenMinute">10-minute</option><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="christmas">Christmas</option></select></label>
     <label class="search-field"><span>Find a wallet</span><input type="search" id="winner-search" autocomplete="off" spellcheck="false" placeholder="Wallet name or ticket"></label>
   </div>
-  <p class="micro winner-count" id="winner-count" role="status"></p>
-  <ol class="winner-list" id="winner-list"></ol>
-  <button type="button" class="quiet-link" id="more-winners" hidden>Show earlier winners</button>
+  <ol class="winner-list paged" id="winner-list"></ol>
+  <div class="pager-row" id="winner-pager"><p class="micro winner-count" id="winner-count" role="status"></p></div>
 </section>
 <section class="view detail" id="pool" aria-labelledby="pool-title" hidden>
-  <button type="button" class="back" data-view="room">Back to draws</button>
-  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-gift"/></svg><h1 id="pool-title">Prize pool</h1></div><p>100% of each simulated creator fee goes into the shared pool. Each 10-minute winner receives 20% of the available balance.</p></div>
-  <div class="ledger-row"><span>Total creator fees received</span><strong id="fee-total">—</strong></div>
-  <div class="ledger-row"><span>Total awarded</span><strong id="paid-total">—</strong></div>
-  <div class="ledger-row"><span>Available pool</span><strong id="pool-balance">—</strong></div>
-  <details class="fold" open><summary>Creator fee deposits</summary><div class="fold-body" id="fee-list"></div><button type="button" class="quiet-link" id="more-fees" hidden>Show earlier deposits</button></details>
-  <details class="fold"><summary>Simulate a creator fee</summary><div class="fold-body"><button type="button" class="secondary" id="credit" disabled>Add 0.25 demo SOL</button><p class="feedback" id="fee-feedback" role="status"></p></div></details>
+  <div class="detail-head"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-gift"/></svg><h1 id="pool-title">Prize pool</h1></div><button type="button" class="back" data-view="room">Back to draws</button><p class="lead">100% of each simulated creator fee goes into the shared pool. Each 10-minute winner receives 20% of the available balance.</p></div>
+  <div class="pool-demo" id="pool-demo">
+    <div class="ledger-row"><span>Total creator fees received</span><strong id="fee-total">—</strong></div>
+    <div class="ledger-row"><span>Total awarded</span><strong id="paid-total">—</strong></div>
+    <div class="ledger-row"><span>Available pool</span><strong id="pool-balance">—</strong></div>
+    <div class="pool-sub"><h2 id="fees-title">Creator fee deposits</h2><button type="button" class="secondary" id="credit" disabled>Add 0.25 demo SOL</button></div>
+    <p class="feedback" id="fee-feedback" role="status"></p>
+    <div class="paged" id="fee-list" role="group" aria-labelledby="fees-title"></div>
+  </div>
+  <div class="pager-row" id="pool-pager"></div>
 </section>
-<footer><span><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use href="#pl-holly"/></svg><span class="footer-identity"><span>Play-money demo</span><span class="site-address">claudemasraffle.fun</span><span class="site-address">Not affiliated with Anthropic.</span></span></span><button type="button" class="quiet-link" id="rules-open" aria-haspopup="dialog">Draw rules</button></footer>
 </main>
+<footer class="bar"><span class="bar-left"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg><span class="footer-identity"><span>Play-money demo</span><span class="site-address">claudemasraffle.fun</span><span class="site-address">Not affiliated with Anthropic.</span></span></span><button type="button" class="quiet-link" id="rules-open" aria-haspopup="dialog">Draw rules</button></footer>
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="sheet-top"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true"><use id="dialog-art" href="#pl-wreath"/></svg><h2 id="dialog-title"></h2></div><button type="button" class="x" id="close-dialog" aria-label="Close dialog">×</button></div><div class="sheet-scroll modal-body" id="dialog-body"></div></dialog>
 <script>
 (() => {
@@ -884,7 +892,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     {id:'christmas',name:'Christmas draw',rule:'December 25 at midnight.'}
   ];
   const tierName = id => tiers.find(t => t.id === id)?.name || 'Draw';
-  const shown = {tickets:10,winners:15,fees:10};
   const winnerFilter = {tier:'all',query:''};
   const tierOrder = {christmas:0,daily:1,hourly:2,tenMinute:3};
   let state;
@@ -916,11 +923,86 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   }
   function note(copy) { return el('p',copy,'micro'); }
   function winnerName(id,name) { return id === state.myWallet ? 'Your wallet' : name; }
-  function records(id, list, limit, render, empty, more) {
-    const end = Math.min(limit,list.length);
-    const nodes = list.slice(0,end).map(render);
+  /* Paging: a list never scrolls. Every row is rendered, rows are measured, and the ones that do not fit the space
+     left in the shell are hidden; Back / Next step through the pages. Laid out again whenever the list changes size. */
+  const pagers = [];
+  function makePager(list, host, noun) {
+    const wrap = el('div',undefined,'pager');
+    wrap.setAttribute('role','group');
+    wrap.setAttribute('aria-label','Pages of ' + noun);
+    const back = el('button','Back','secondary pg-btn'), next = el('button','Next','secondary pg-btn'), status = el('span','','pg-status');
+    back.type = next.type = 'button';
+    back.setAttribute('aria-label','Previous page of ' + noun);
+    next.setAttribute('aria-label','Next page of ' + noun);
+    status.setAttribute('role','status');
+    wrap.append(back,status,next);
+    wrap.hidden = true;
+    host.append(wrap);
+    let pages = [[0,0]], cur = 0, more = null, busy = false, unseen = null;
+    const rows = () => {
+      const inner = list.querySelector(':scope > ol, :scope > ul');
+      return [...(inner || list).children].filter(node => !node.hidden);
+    };
+    function paint(items = rows()) {
+      const [a,b] = pages[cur] || [0,items.length];
+      items.forEach((node,i) => node.classList.toggle('pg-off',i < a || i >= b));
+      const total = pages.length + (more?.has() ? more.estimate(pages.length) : 0);
+      wrap.hidden = total <= 1;
+      back.setAttribute('aria-disabled',String(cur === 0 || busy));
+      next.setAttribute('aria-disabled',String(cur >= total - 1 || busy));
+      setText(status,busy ? 'Loading…' : 'Page ' + (cur + 1) + ' of ' + total);
+    }
+    function layout() {
+      const items = rows();
+      for (const node of items) node.classList.remove('pg-off');
+      const anchor = pages[cur] ? pages[cur][0] : 0;
+      pages = [];
+      if (items.length && list.clientHeight) {
+        const rects = items.map(node => node.getBoundingClientRect());
+        const room = list.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(list).paddingBottom) || 0) - rects[0].top;
+        let start = 0;
+        for (let i = 1; i < items.length; i++) {
+          if (rects[i].bottom - rects[start].top > room + 0.5) { pages.push([start,i]); start = i; }
+        }
+        pages.push([start,items.length]);
+      } else pages.push([0,items.length]);
+      cur = Math.max(0,pages.findIndex(p => anchor >= p[0] && anchor < p[1]));
+      paint(items);
+    }
+    function step(by) {
+      const to = cur + by;
+      if (to < 0 || to >= pages.length) return false;
+      cur = to;
+      paint();
+      return true;
+    }
+    back.addEventListener('click',() => { if (back.getAttribute('aria-disabled') !== 'true') step(-1); });
+    next.addEventListener('click',() => {
+      if (next.getAttribute('aria-disabled') === 'true') return;
+      // With more rows on the server, fetch before showing the last buffered page, so a page is never shown half full.
+      if (more?.has() && cur + 1 >= pages.length - 1) { unseen = pages[cur][1]; more.load(); }
+      else step(1);
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(layout).observe(list); else addEventListener('resize',layout);
+    // After a fetch: open the page that holds the first row the visitor has not seen yet.
+    function resume() {
+      const at = unseen;
+      unseen = null;
+      if (at === null) return;
+      const to = pages.findIndex(p => at >= p[0] && at < p[1]);
+      if (to >= 0) cur = to;
+    }
+    const api = {layout, reset() { cur = 0; unseen = null; pages = [[0,0]]; }, setMore(m) { more = m; }, setBusy(b) { busy = b; if (!b) resume(); paint(); }};
+    pagers.push(api);
+    return api;
+  }
+  const ticketPager = makePager($('ticket-list'),$('ticket-pager'),'tickets');
+  const winnerPager = makePager($('winner-list'),$('winner-pager'),'winners');
+  const feePager = makePager($('fee-list'),$('pool-pager'),'deposits');
+  let poolPager = null;
+  function records(id, list, render, empty) {
+    const nodes = list.map(render);
     $(id).replaceChildren(...(nodes.length ? nodes : [note(empty)]));
-    $(more).hidden = end >= list.length;
   }
   function personalTicket(entry) {
     const {d,ticket} = entry;
@@ -939,7 +1021,8 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       if (ticket) issued.push({d,ticket});
     }
     setText($('ticket-total'),state.myTicketsIssued + (state.myTicketsIssued === 1 ? ' ticket issued' : ' tickets issued') + ' · ' + state.myWins + (state.myWins === 1 ? ' 10-minute win' : ' 10-minute wins') + ' · ' + sol(state.balanceSol) + ' awarded');
-    records('ticket-list',issued,shown.tickets,personalTicket,'Your first ticket will appear when the next 10-minute draw closes.','more-tickets');
+    records('ticket-list',issued,personalTicket,'Your first ticket will appear when the next 10-minute draw closes.');
+    ticketPager.layout();
   }
   // Every prize recipient, one row per award: the 10-minute winner plus any hourly, daily or Christmas winner at that cutoff.
   function recipients() {
@@ -972,69 +1055,64 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     return item;
   }
   function emptyRow(copy) { return el('li',copy,'winner-empty'); }
+  // The Winners tab opens on its first page: the most recent winners.
   function winners() {
     const all = recipients();
     const firstAt = 'The first winner is drawn at ' + hour.format(state.closesAt) + ' PHT.';
-    $('recent-winners').replaceChildren(...(all.length ? all.slice(0,3).map(winnerRow) : [emptyRow(firstAt)]));
     const summary = [['Prizes paid',String(state.completed)],['Paid out',sol(state.totalPaidSol)]];
     $('winner-summary').replaceChildren(...summary.map(([label,value]) => { const box = el('div'); box.append(el('span',label),el('strong',value)); return box; }));
     const q = winnerFilter.query.trim().toLowerCase();
     const matches = all.filter(r => (winnerFilter.tier === 'all' || r.tier === winnerFilter.tier) &&
       (!q || winnerName(r.winnerId,r.name).toLowerCase().includes(q) || r.ticketId.toLowerCase().includes(q)));
-    const end = Math.min(shown.winners,matches.length);
     let empty = firstAt;
     if (all.length && !matches.length) empty = q ? 'No winners match “' + winnerFilter.query.trim() + '”.' : 'No ' + ({tenMinute:'10-minute',hourly:'hourly',daily:'daily',christmas:'Christmas'}[winnerFilter.tier]) + ' winners yet.';
-    $('winner-list').replaceChildren(...(end ? matches.slice(0,end).map(winnerRow) : [emptyRow(empty)]));
-    $('more-winners').hidden = end >= matches.length;
+    $('winner-list').replaceChildren(...(matches.length ? matches.map(winnerRow) : [emptyRow(empty)]));
     const filtering = q || winnerFilter.tier !== 'all';
     const older = state.completed > state.draws.length ? ' Only the latest ' + state.draws.length + ' draws are listed.' : '';
     setText($('winner-count'),all.length ? (filtering ? matches.length + ' of ' + all.length + ' winners shown.' : all.length + (all.length === 1 ? ' winner' : ' winners') + ' on record.') + older : '');
+    winnerPager.layout();
   }
-  for (const chip of document.querySelectorAll('.chip[data-tier]')) {
-    chip.addEventListener('click',() => {
-      winnerFilter.tier = chip.dataset.tier;
-      for (const other of document.querySelectorAll('.chip[data-tier]')) other.setAttribute('aria-pressed',String(other === chip));
-      shown.winners = 15;
-      if (live.on) { live.list.tier = chip.dataset.tier; loadWinners(false); return; }
-      if (state) winners();
-    });
+  // The same filter is offered as chips (wide screens) and as a select (narrow screens).
+  function setTier(tier) {
+    winnerFilter.tier = tier;
+    for (const chip of document.querySelectorAll('.chip[data-tier]')) chip.setAttribute('aria-pressed',String(chip.dataset.tier === tier));
+    $('winner-tier').value = tier;
+    winnerPager.reset();
+    if (live.on) { live.list.tier = tier; loadWinners(false); return; }
+    if (state) winners();
   }
+  for (const chip of document.querySelectorAll('.chip[data-tier]')) chip.addEventListener('click',() => setTier(chip.dataset.tier));
+  $('winner-tier').addEventListener('change',e => setTier(e.currentTarget.value));
   $('winner-search').addEventListener('input',e => {
     winnerFilter.query = e.currentTarget.value;
-    shown.winners = 15;
     if (live.on) {
       clearTimeout(live.searchTimer);
       live.searchTimer = setTimeout(() => {
         const q = winnerFilter.query.trim().slice(0,64);
         if (q === live.list.q) return;
         live.list.q = q;
+        winnerPager.reset();
         loadWinners(false);
       },300);
       return;
     }
+    winnerPager.reset();
     if (state) winners();
   });
-  $('more-winners').addEventListener('click',() => {
-    if (live.on) { loadWinners(true); return; }
-    const before = shown.winners;
-    shown.winners += 15;
-    winners();
-    if ($('more-winners').hidden) {
-      const target = $('winner-list').children[before] || $('winner-list').lastElementChild;
-      if (target) { target.tabIndex = -1; target.focus(); }
-    }
-  });
   function deposits() {
-    records('fee-list',state.fees,shown.fees,fee => {
+    records('fee-list',state.fees,fee => {
       const item = el('div',undefined,'ledger-row');
       const left = el('div');
       left.append(el('span',fee.id === 'seed-creator-fee' ? 'Opening demo fee' : 'Demo creator fee'),note(dateTime(fee.at)));
       item.append(left,el('strong','+' + sol(fee.amountSol)));
       return item;
-    },'Creator fee deposits appear here.','more-fees');
+    },'Creator fee deposits appear here.');
+    feePager.layout();
   }
-  function calendar() {
-    const cards = tiers.map(tier => {
+  // Draw schedule: shown in a dialog opened from the Draws view.
+  let scheduleNote = 'Times are shown in Manila time. Longer draws pick preview winners. Their entry and prize rules are pending.';
+  function calendarCards() {
+    return tiers.map(tier => {
       const item = el('article',undefined,'tier-row');
       const at = state.schedule[tier.id];
       const head = el('div',undefined,'tier-head');
@@ -1049,7 +1127,11 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       }
       return item;
     });
-    $('tier-list').replaceChildren(...cards);
+  }
+  function scheduleContents() {
+    const list = el('div',undefined,'tier-list');
+    list.append(...(live.on ? calendarLiveCards() : calendarCards()));
+    $('dialog-body').replaceChildren(list,el('p',scheduleNote,'micro tier-note'));
   }
 
   function clock() {
@@ -1060,7 +1142,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   function update(next) {
     state = next;
     clock();
-    santa?.demo(next,!activeAction);
+    scene?.demo(next,!activeAction);
     const key = [next.closesAt,next.completed,next.fees[0]?.id,next.poolSol,next.balanceSol].join('|');
     if (signature === key) return;
     signature = key;
@@ -1082,7 +1164,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     setText($('fee-total'),sol(state.totalFeesSol));
     setText($('paid-total'),sol(state.totalPaidSol));
     setText($('pool-balance'),sol(state.poolSol));
-    calendar();
+    if (dialogType === 'schedule') scheduleContents();
     histories();
     winners();
     deposits();
@@ -1106,23 +1188,26 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   }
   function showDialog(type,button,arg) {
     if (live.on) { liveDialog(type,button,arg); return; }
-    if (!state && type === 'wallet') return;
+    if (!state && type !== 'rules') return;
     dialogType = type;
     dialogOpener = button;
-    setText($('dialog-title'),type === 'rules' ? 'Draw rules' : 'Demo wallet');
-    $('dialog-art').setAttribute('href',type === 'rules' ? '#pl-wreath' : '#pl-gift');
-    if (type === 'rules') ruleContents(); else walletContents();
+    $('dialog').dataset.type = type;
+    setText($('dialog-title'),{rules:'Draw rules',schedule:'Draw schedule'}[type] || 'Demo wallet');
+    $('dialog-art').setAttribute('href',{rules:'#pl-wreath',schedule:'#pl-bell'}[type] || '#pl-gift');
+    if (type === 'rules') ruleContents(); else if (type === 'schedule') scheduleContents(); else walletContents();
     $('dialog').showModal();
+    $('dialog-body').scrollTop = 0;
     $('close-dialog').focus();
   }
   $('wallet-open').addEventListener('click',e => showDialog('wallet',e.currentTarget));
   $('rules-open').addEventListener('click',e => showDialog('rules',e.currentTarget));
+  $('schedule-open').addEventListener('click',e => showDialog('schedule',e.currentTarget));
   $('close-dialog').addEventListener('click',() => $('dialog').close());
   $('dialog').addEventListener('close',() => {
     dialogType = null;
     live.verifyToken++;
     if (live.blobUrl) { URL.revokeObjectURL(live.blobUrl); live.blobUrl = null; }
-    if (dialogOpener?.isConnected) dialogOpener.focus();
+    if (dialogOpener?.isConnected && dialogOpener.getClientRects().length) dialogOpener.focus();
     else $('content').focus({preventScroll:true});
   });
   function page(focus) {
@@ -1131,6 +1216,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     if (view === currentPage) return;
     currentPage = view;
     for (const id of ['room','tickets','winners','pool']) $(id).hidden = id !== view;
+    for (const pager of pagers) pager.layout();
     for (const btn of document.querySelectorAll('nav [data-view]')) {
       if (btn.dataset.view === view) btn.setAttribute('aria-current','page');
       else btn.removeAttribute('aria-current');
@@ -1155,29 +1241,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   });
   addEventListener('hashchange',() => page(true));
   page(false);
-  for (const [group,refreshList] of [['tickets',histories],['fees',deposits]]) {
-    $('more-' + group).addEventListener('click',e => {
-      if (live.on) {
-        if (group !== 'tickets') return;
-        const before = shown.tickets;
-        shown.tickets += 10;
-        renderTicketsLive();
-        if (e.currentTarget.hidden) {
-          const rows = $('ticket-list').querySelectorAll('li');
-          const target = rows[before] || rows[rows.length - 1];
-          if (target) { target.tabIndex = -1; target.focus(); }
-        }
-        return;
-      }
-      shown[group] += 10;
-      refreshList();
-      if (e.currentTarget.hidden) {
-        const id = {tickets:'ticket-list',fees:'fee-list'}[group];
-        const target = $(id).children[shown[group] - 10] || $(id).lastElementChild;
-        if (target) { target.tabIndex = -1; target.focus(); }
-      }
-    });
-  }
   function commonError(err) {
     $('error-banner').hidden = false;
     setText($('error-banner'),err?.message || 'The demo could not load its ledger.');
@@ -1394,6 +1457,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     const next = num(live.s?.nextDrawAt);
     return next === null ? 'The first winner appears after the next draw.' : 'The first winner is drawn at ' + hour.format(next) + ' PHT.';
   }
+  // The newest rows are kept so a reveal can also name any hourly, daily or Christmas pick made at the same cutoff.
   async function loadRecent() {
     try {
       const d = await getJSON('/api/winners?tier=all&limit=8');
@@ -1405,30 +1469,24 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
         picked.push(r);
       }
       live.recent = picked;
-      renderRecent();
-    } catch (err) {
-      if (!live.recent.length) $('recent-winners').replaceChildren(emptyRow('Recent winners could not load. ' + (err?.message || '')));
-    }
+    } catch { /* The reveal then names the 10-minute winner alone. */ }
   }
-  function renderRecent() {
-    $('recent-winners').replaceChildren(...(live.recent.length ? live.recent.map(liveRow) : [emptyRow(firstDrawText())]));
-  }
+  // Server paging (nextBefore) fills a buffer; the pager walks it page by page, so Back never refetches.
   async function loadWinners(append) {
     const L = live.list;
     const token = ++L.token;
     L.loading = true;
     L.error = '';
     if (!append) setText($('winner-count'),'Loading winners…');
-    $('more-winners').disabled = true;
+    winnerPager.setBusy(true);
     const params = new URLSearchParams({tier:L.tier,limit:'15'});
     if (L.q) params.set('q',L.q);
     if (append && L.nextBefore !== null) params.set('before',String(L.nextBefore));
-    const before = append ? L.items.length : 0;
     if (L.q && !BASE58.test(L.q)) {
       // Wallet addresses only use base58 characters, so nothing can match: show the empty state.
       L.items = []; L.nextBefore = null; L.total = 0; L.loading = false; L.appended = false;
-      $('more-winners').disabled = false;
       renderWinnersLive();
+      winnerPager.setBusy(false);
       return;
     }
     try {
@@ -1449,15 +1507,16 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     } finally {
       if (token === L.token) {
         L.loading = false;
-        $('more-winners').disabled = false;
         renderWinnersLive();
-        if (append && $('more-winners').hidden) {
-          const target = $('winner-list').children[before] || $('winner-list').lastElementChild;
-          if (target) { target.tabIndex = -1; target.focus(); }
-        }
+        winnerPager.setBusy(false);
       }
     }
   }
+  winnerPager.setMore({
+    has:() => live.on && live.list.nextBefore !== null && live.list.items.length > 0,
+    estimate:shownPages => Math.max(1,Math.ceil(Math.max(0,live.list.total - live.list.items.length) / Math.max(1,Math.round(live.list.items.length / shownPages)))),
+    load:() => loadWinners(true)
+  });
   function renderWinnersLive() {
     const L = live.list;
     const t = live.s?.totals || {};
@@ -1469,14 +1528,11 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     if (filtering) empty = L.q ? 'No winners match “' + L.q + '”.' : 'No ' + ({tenMinute:'10-minute',hourly:'hourly',daily:'daily',christmas:'Christmas'}[L.tier] || '') + ' winners yet.';
     if (L.error && !L.items.length) empty = L.error;
     $('winner-list').replaceChildren(...(L.items.length ? L.items.map(liveRow) : [emptyRow(empty)]));
-    $('more-winners').hidden = L.nextBefore === null || !L.items.length;
     let line = '';
     if (L.error) line = L.error;
-    else if (L.items.length) {
-      const what = filtering ? 'matching winners' : 'winners';
-      line = L.items.length < L.total ? 'Showing ' + count.format(L.items.length) + ' of ' + count.format(L.total) + ' ' + what + '.' : (L.total === 1 ? '1 ' + (filtering ? 'matching winner' : 'winner') : count.format(L.total) + ' ' + what) + ' on record.';
-    }
+    else if (L.items.length) line = (L.total === 1 ? '1 ' + (filtering ? 'matching winner' : 'winner') : count.format(L.total) + ' ' + (filtering ? 'matching winners' : 'winners')) + ' on record.';
     setText($('winner-count'),line);
+    winnerPager.layout();
   }
 
   async function loadWallet() {
@@ -1504,7 +1560,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     live.wallet = value;
     writeWallet(value);
     loadWallet();
-    renderRecent();
     renderWinnersLive();
     return true;
   }
@@ -1512,7 +1567,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     live.wallet = '';
     writeWallet('');
     loadWallet();
-    renderRecent();
     renderWinnersLive();
   }
   function walletForm(id,buttonLabel) {
@@ -1562,7 +1616,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   }
   function renderTicketsLive() {
     const total = $('ticket-total'), list = $('ticket-list');
-    $('more-tickets').hidden = true;
     if (!live.wallet) {
       setText(total,'Save your wallet address to see its tickets and wins.');
       setText($('ticket-count'),'');
@@ -1571,12 +1624,14 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       open.setAttribute('aria-haspopup','dialog');
       open.addEventListener('click',e => showDialog('wallet',e.currentTarget));
       list.replaceChildren(open);
+      ticketPager.layout();
       return;
     }
     const i = live.info;
     if (!i) {
       setText(total,live.infoLoading ? 'Checking ' + short(live.wallet) + '…' : (live.infoError || 'This wallet could not be checked.'));
       list.replaceChildren();
+      ticketPager.layout();
       return;
     }
     const wins = Array.isArray(i.wins) ? i.wins.filter(validItem) : [];
@@ -1585,14 +1640,14 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     setText($('ticket-count'),all ? ' (' + count.format(all) + ')' : '');
     if (!wins.length) {
       list.replaceChildren(note('No wins yet. While this wallet holds at least ' + tokenAmount.format(num(i.minTokens) ?? num(live.s?.minTokens) ?? 1) + ' tokens it gets one ticket at every 10-minute draw.'));
+      ticketPager.layout();
       return;
     }
-    const end = Math.min(shown.tickets,wins.length);
     const ol = el('ol',undefined,'winner-list');
     ol.setAttribute('aria-label','Wins for this wallet');
-    ol.append(...wins.slice(0,end).map(liveRow));
+    ol.append(...wins.map(liveRow));
     list.replaceChildren(ol);
-    $('more-tickets').hidden = end >= wins.length;
+    ticketPager.layout();
   }
   function walletResults() {
     const body = $('dialog-body');
@@ -1725,9 +1780,10 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   function liveDialog(type,button,arg) {
     dialogType = type;
     dialogOpener = button;
-    const titles = {rules:'Draw rules',wallet:'Check my wallet',verify:'Verify draw'};
+    $('dialog').dataset.type = type;
+    const titles = {rules:'Draw rules',wallet:'Check my wallet',verify:'Verify draw',schedule:'Draw schedule'};
     setText($('dialog-title'),titles[type] || 'Details');
-    $('dialog-art').setAttribute('href',type === 'wallet' ? '#pl-gift' : '#pl-wreath');
+    $('dialog-art').setAttribute('href',type === 'wallet' ? '#pl-gift' : type === 'schedule' ? '#pl-bell' : '#pl-wreath');
     const body = $('dialog-body');
     let focusTarget = $('close-dialog');
     if (type === 'rules') body.replaceChildren(...liveRules().flatMap(([title,copy]) => [el('h3',title),el('p',copy)]));
@@ -1739,7 +1795,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       walletResults();
       focusTarget = form.querySelector('input');
     } else if (type === 'verify') verifyContents(arg);
+    else if (type === 'schedule') scheduleContents();
     if (!$('dialog').open) $('dialog').showModal();
+    body.scrollTop = 0;
     focusTarget.focus();
   }
 
@@ -1779,7 +1837,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       const status = payoutLabels[last.status] ? ' · ' + payoutLabels[last.status] : '';
       setText($('latest-detail'),prizeText(last) + status + (tc === null ? '' : ' · ' + plural(tc,'ticket','tickets') + ' in the draw'));
     }
-    calendarLive();
+    if (dialogType === 'schedule') scheduleContents();
     poolLive();
     const net = s.network === 'devnet' || s.network === 'localnet' || s.network === 'testnet' ? ' ' + s.network : '';
     setText(document.querySelector('.footer-identity > span'),'Live on Solana' + net);
@@ -1787,12 +1845,12 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     if (dialogType === 'wallet') walletResults();
     tick();
   }
-  function calendarLive() {
+  function calendarLiveCards() {
     const s = live.s;
     const now = liveNow();
     const shares = s.tierShares || {};
     const sched = {tenMinute:num(s.nextDrawAt) ?? boundary(now,L_SLOT),hourly:boundary(now,L_HOUR),daily:boundary(now,L_DAY),christmas:nextChristmas(now)};
-    const cards = tiers.map(tier => {
+    return tiers.map(tier => {
       const item = el('article',undefined,'tier-row');
       const at = sched[tier.id];
       const head = el('div',undefined,'tier-head');
@@ -1806,7 +1864,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       }
       return item;
     });
-    $('tier-list').replaceChildren(...cards);
   }
   function poolLive() {
     const s = live.s;
@@ -1848,6 +1905,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       mint.dataset.key = mkey;
       mint.replaceChildren(isAddr(s.mint) ? extLink(short(s.mint),explorer('account',s.mint),undefined,' · token mint ' + s.mint + ' on the explorer') : document.createTextNode('—'));
     }
+    poolPager?.layout();
   }
   function tick() {
     if (!live.s) return;
@@ -1856,7 +1914,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     const left = next - liveNow();
     const seconds = Math.max(0,Math.ceil(left / 1000));
     setText($('countdown'),String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0'));
-    santa?.time(next,liveNow(),true);
+    scene?.time(next,liveNow(),true);
     if (left <= 0) noteCutoff(next);
     cutoffWatch();
   }
@@ -1897,13 +1955,13 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       if (live.wallet) loadWallet();
     }
   }
-  // Recent winners must include the new draw before Santa reveals it: retry once after ~3 s.
+  // The newest rows must include the new draw before the scene reveals it: retry once after ~3 s.
   async function revealLive(lastDraw) {
     const id = lastDraw && typeof lastDraw === 'object' ? String(lastDraw.drawId) : null;
     const found = () => id !== null && live.recent.some(r => String(r.drawId) === id);
     await loadRecent();
     if (id !== null && lastDraw.winner && !found()) { await new Promise(r => setTimeout(r,3000)); await loadRecent(); }
-    santa?.live(lastDraw,live.recent,found());
+    scene?.live(lastDraw,live.recent,found());
   }
   async function poll() {
     if (live.polling || document.hidden) return;
@@ -1923,10 +1981,14 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     document.documentElement.dataset.mode = 'live';
     setText($('wallet-open'),'Check my wallet');
     $('preview-draw').hidden = true;
+    $('preview-draw').parentNode.hidden = true;
     setText($('draw-feedback'),'');
     setText(document.querySelector('.holder-stub .stub-label'),'Your wallet');
-    const form = walletForm('live-holder-input','Check wallet');
+    const form = el('button','Check my wallet','secondary live-holder');
     form.id = 'live-holder-form';
+    form.type = 'button';
+    form.setAttribute('aria-haspopup','dialog');
+    form.addEventListener('click',e => showDialog('wallet',e.currentTarget));
     const change = el('button','Change wallet','quiet-link live-change');
     change.id = 'live-change';
     change.type = 'button';
@@ -1934,10 +1996,10 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     change.addEventListener('click',e => showDialog('wallet',e.currentTarget));
     document.querySelector('.holder-stub').after(form,change);
     $('winner-search').placeholder = 'Part of a wallet address';
-    setText(document.querySelector('.tier-note'),'Times are shown in Manila time. Hourly, daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.');
+    scheduleNote = 'Times are shown in Manila time. Hourly, daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.';
     setText(document.querySelector('#winners .detail-head p'),'Every winner, newest first. Each draw picks one ticket from that cutoff’s holder snapshot, seeded by the first Solana block after it. Press Verify on any row to check the pick yourself.');
-    for (const old of document.querySelectorAll('#pool > .ledger-row, #pool > details')) old.hidden = true;
-    const box = el('div');
+    $('pool-demo').hidden = true;
+    const box = el('div',undefined,'paged');
     box.id = 'live-pool';
     const rows = [['Available pool','lp-pool'],['Total paid out','lp-paid'],['Prizes paid','lp-prizes'],['Owed to winners (recorded, not yet sent)','lp-owed'],['Reserve kept for network fees','lp-reserve'],['Prize token','lp-prize'],['Prize wallet','lp-wallet'],['Token mint','lp-mint'],['Minimum to enter','lp-min'],['Payouts','lp-payouts']];
     const notice = el('p','','live-notice');
@@ -1948,6 +2010,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     for (const [label,id] of rows) { const r = row(label,'—'); r.lastChild.id = id; if (id === 'lp-reserve') r.firstChild.id = 'lp-reserve-label'; box.append(r); }
     box.append(el('p','Left out of every draw: the prize wallet itself, listed project wallets, and accounts owned by programs rather than people (such as the bonding curve and liquidity pools). Token accounts owned by one wallet count as one ticket.','micro tier-note'));
     document.querySelector('#pool .detail-head').after(box);
+    poolPager = makePager(box,$('pool-pager'),'pool details');
     applyState(s);
     renderWalletBits();
     loadRecent();
@@ -1958,33 +2021,31 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     document.addEventListener('visibilitychange',() => { if (!document.hidden) poll(); });
   }
 
-  /* ---------- Santa Claude's house ----------
-     One state machine (idle → countdown → drawing/waiting → celebrate → idle). requestAnimationFrame moves him
-     and runs the step queue only while the scene is on screen and the tab is visible; CSS keyframes animate his parts.
-     He only ever reveals a winner handed to perform() from the demo engine or /api data. */
-  function createSanta() {
-    const fig = $('santa-house');
+  /* ---------- The draw room ----------
+     One state machine (idle → countdown → drawing/waiting → reveal → idle) around the ticket drum. requestAnimationFrame
+     runs the step queue only while the scene is on screen and the tab is visible; CSS keyframes turn the drum.
+     It only ever reveals a winner handed to perform() from the demo engine or /api data. */
+  function createScene() {
+    const fig = $('scene');
     if (!fig) return null;
-    const btn = $('santa'), flip = btn.firstElementChild, pos = $('santa-bubble'), bub = pos.firstElementChild;
-    const text = $('santa-say'), tail = $('santa-tail'), sr = $('santa-live'), pauseBtn = $('scene-pause');
-    const W = 640, SPOT = {window:104, fire:236, tree:300, desk:466, drum:512};
-    const LINES = {window:'Snow’s coming down nicely.', fire:'Ho ho… stoking the fire.', tree:'Straightening the baubles.', desk:'Checking the nice list…', drum:'The drum’s ready for the next draw.'};
+    const bub = $('scene-caption').firstElementChild, text = $('caption-text'), sr = $('scene-live'), pauseBtn = $('scene-pause');
     const TIER = {hourly:'Hourly pick', daily:'Daily pick', christmas:'Christmas pick'};
-    const BUSY = 'Busy drawing, one moment!';
+    const GREETING = 'Merry Claudemas!';
     const ticketLine = 'Every eligible wallet gets a ticket at each 10-minute draw.';
     const nextLine = () => cut ? 'Next draw at ' + hour.format(cut) + ' PHT!' : ticketLine;
-    const HELLO = ['Ho ho ho! Hello there!', nextLine, 'Merry Claudemas!', ticketLine];
-    const PAUSE_KEY = 'santa-scene-paused';
+    const IDLE = [nextLine, ticketLine, 'The drum’s ready for the next draw.', nextLine, GREETING];
+    const PAUSE_KEY = 'claudemas:scene-paused';
     const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'; // = --ease-out (WAAPI needs the literal curve)
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     let paused = false;
     try { paused = localStorage.getItem(PAUSE_KEY) === '1'; } catch { paused = false; }
-    // still = reduced motion or the visitor's Pause scene toggle: one path, Santa stands at the drum and talks.
+    // still = reduced motion or the visitor's Pause scene toggle: one path, the drum rests and results show as text.
     // Visitors whose device asks for reduced motion get the still scene by default, plus a "Play animations"
     // opt-in (remembered in localStorage 'claudemas:motion'); everyone else gets full motion and "Pause scene".
     const MOTION_KEY = 'claudemas:motion';
     let optIn = false;
-    try { optIn = localStorage.getItem(MOTION_KEY) === 'on'; } catch { optIn = false; }
+    // Owner's choice: animations play for everyone by default; "Stop animations" turns them off and is remembered.
+    try { optIn = localStorage.getItem(MOTION_KEY) !== 'off'; } catch { optIn = true; }
     document.documentElement.classList.toggle('motion-ok', optIn);
     let reduce = mq.matches && !optIn, still = reduce || paused;
     const label = pauseBtn?.querySelector('.pause-label');
@@ -1998,10 +2059,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
         pauseBtn.setAttribute('aria-pressed', String(paused));
       }
     }
-    let x = still ? SPOT.drum : SPOT.desk, at = still ? 'drum' : 'desk', face = 1;
-    let width = 0, sw = 0, bw = 0, raf = 0, last = 0, onScreen = !('IntersectionObserver' in window);
-    let steps = [], step = null, stepT = 0, mode = 'idle', cut = null, said = null, placed = '', hellos = 0, demoId, current = null, busyTimer = 0, srTimer = 0;
-    const parts = [...fig.querySelectorAll('.s-all,.s-up,.s-arm-b,.s-arm-f,.s-leg-b,.s-leg-f,.s-hat,.drum-turn,.crank-turn,.ticket')];
+    let raf = 0, last = 0, onScreen = !('IntersectionObserver' in window);
+    let steps = [], step = null, stepT = 0, mode = 'idle', cut = null, said = null, turn = 0, greeted = false, demoId, current = null, srTimer = 0;
+    const parts = [...fig.querySelectorAll('.drum-turn,.crank-turn,.ticket')];
     const running = () => onScreen && !document.hidden;
     const cssAnim = el => el.getAnimations().find(a => a.animationName);
     const length = a => { const d = a.effect?.getTiming().duration; return typeof d === 'number' && d > 0 ? d : 0; };
@@ -2031,6 +2091,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
         if (s.el.matches('.drum-turn,.crank-turn')) {
           const deg = angle(s.t);
           if (now && now.animationName === 's-spin') { const d = length(now); if (d) now.currentTime = deg / 360 * d; continue; }
+          if (now) continue;
+          // A countdown wiggle settles straight back to rest.
+          if (s.name === 's-wiggle') { s.el.animate([{transform:s.t === 'none' ? 'none' : s.t}, {transform:'rotate(0deg)'}], {duration:ms, easing:EASE}); continue; }
           // Scene timing: the drum coasts on to its next full turn instead of snapping to 0deg. The duration lets --ease-out
           // start near the crank speed (its curve starts ~4.5x faster than linear), held to 250–1000 ms.
           const speed = s.dur ? 360 / s.dur : 0.45, rest = 360 - deg;
@@ -2038,8 +2101,8 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
           continue;
         }
         if (now && now === s.a && !s.tween) continue;
-        if (now && now !== s.a && s.name && now.animationName === s.name && s.dur) { const d = length(now); if (d) now.currentTime = (s.time % s.dur) / s.dur * d; continue; }
-        // One keyframe: the browser fills the end with whatever the CSS now says (rest or the new pose).
+        if (now) continue;
+        // One keyframe: the browser fills the end with whatever the CSS now says (back in the drum, or held out).
         s.el.animate([{offset:0, transform:s.t === 'none' ? 'none' : s.t, opacity:s.o}], {duration:ms, easing:EASE});
       }
     }
@@ -2052,26 +2115,13 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     function say(line) {
       if (line === said) return;
       said = line;
-      if (line) { text.textContent = line; bw = pos.offsetWidth; }
+      if (line) text.textContent = line;
       bub.dataset.show = line ? 'true' : 'false';
-      placed = '';
-      place();
     }
-    function place() {
-      if (!width) return;
-      const cx = x / W * width, key = cx.toFixed(1) + face + bw + width;
-      if (key === placed) return;
-      placed = key;
-      btn.style.transform = 'translate3d(' + (cx - sw / 2).toFixed(1) + 'px,0,0)';
-      flip.style.transform = face < 0 ? 'scaleX(-1)' : '';
-      const left = Math.max(6, Math.min(cx - bw / 2, width - bw - 6));
-      pos.style.transform = 'translate3d(' + left.toFixed(1) + 'px,0,0)';
-      tail.style.transform = 'translate3d(' + Math.max(10, Math.min(cx - left - 6, bw - 22)).toFixed(1) + 'px,0,0) rotate(45deg)';
-    }
-    // Replace whatever he is doing (every step is interruptible; parts glide to their new state).
+    // Replace whatever the scene is doing (every step is interruptible; parts glide to their new state).
     function plan(list, nextMode) {
       steps = list; step = null; mode = nextMode;
-      apply({walk:'', pose:'', fx:''}, 200);
+      apply({pose:'', fx:''}, 200);
       kick();
     }
     function begin() {
@@ -2085,16 +2135,10 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       if (step.run) step.run();
       return true;
     }
-    const GREETING = 'Merry Claudemas!';
-    let greeted = false;
     function idlePlan() {
       if (!greeted) { greeted = true; return [{say:GREETING, ms:4200}, {say:'', ms:900}]; }
       if (still) return [{say:GREETING, ms:6000}, {say:nextLine, ms:9000}, {say:ticketLine, ms:9000}];
-      const names = Object.keys(SPOT).filter(n => n !== at);
-      const to = names[Math.floor(Math.random() * names.length)];
-      const r = Math.random();
-      const info = r < 0.14 ? GREETING : r < 0.3 ? nextLine : r < 0.42 ? ticketLine : null;
-      return [{say:'', walk:to}, {say:info || LINES[to], ms:3400}, {say:'', ms:1800 + Math.random() * 2600}];
+      return [{say:IDLE[turn++ % IDLE.length], ms:4200}, {say:'', ms:5000 + Math.random() * 4000}];
     }
     function advance(dt) {
       for (let guard = 0; guard < 12; guard++) {
@@ -2102,14 +2146,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
           if (mode !== 'idle') { mode = 'idle'; apply({pose:'', fx:''}, 200); }
           steps = idlePlan();
           continue;
-        }
-        if (step.walk) {
-          const to = still ? x : SPOT[step.walk], d = to - x, move = 0.085 * dt;
-          if (Math.abs(d) > move) { face = d > 0 ? 1 : -1; apply({walk:'1'}, 140); x += Math.sign(d) * move; return; }
-          x = to; apply({walk:''}, 140);
-          if (!still) at = step.walk;
-          if (step.face) face = step.face;
-          step = null; continue;
         }
         stepT += dt; dt = 0;
         if (step.until) {
@@ -2127,7 +2163,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       const dt = last ? Math.min(t - last, 100) : 16;
       last = t;
       advance(dt);
-      place();
       raf = requestAnimationFrame(frame);
     }
     function kick() {
@@ -2136,29 +2171,31 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     }
     const countText = left => 'Draw in 0:' + String(Math.max(0, Math.ceil(left / 1000))).padStart(2, '0') + '…';
     function waitLive() {
-      plan([{walk:'drum', face:1}, {say:'Round and round she goes!', pose:'crank', ms:still ? 0 : 2400},
+      plan([{say:'Round and round it goes!', pose:'crank', ms:still ? 0 : 2400},
         {say:'Waiting for the lucky block…', pose:'wait', until:() => false, ms:240000,
           timeout:() => plan([{say:'The lucky block is taking its time. Back soon!', ms:6000}], 'idle')}], 'waiting');
     }
     // r: {none} or {who, prize, unpaid, extras, note}. announce=false when the page already announced this result.
     function perform(r, announce, replay) {
       const prize = p => !p || p === '—' ? 'Prize to confirm' : p;
+      const noPay = () => payoutLabels.none.toLowerCase() + ' this round' + (r.min ? ' (below the ' + r.min + ' minimum)' : '');
       const head = r.none ? 'No tickets this round, so the pool carries forward.'
         : r.unpaid ? r.who + ' wins! ' + payoutLabels.none + ' this round' + (r.min ? ' (below the ' + r.min + ' minimum)' : '')
         : r.who + ' wins ' + prize(r.prize) + '!';
       const lines = r.none ? [head] : [head, ...r.extras.map(e => TIER[e.tier] + ': ' + e.who + ' · ' + prize(e.prize)), ...(r.note ? [r.note] : [])];
-      const told = r.none ? 'Santa Claude’s draw had no tickets. The pool carries forward.'
-        : 'Santa Claude’s draw: ' + lines.map(l => l.replace(' · ', ', ')).map(l => /[.!?]$/.test(l) ? l : l + '.').join(' ');
+      // One polite announcement per reveal.
+      const told = r.none ? 'The draw had no tickets. The pool carries forward.'
+        : ['The draw picked ' + r.who + ' — ' + (r.unpaid ? noPay() : prize(r.prize)), ...lines.slice(1).map(l => l.replace(' · ', ', '))].map(l => /[.!?]$/.test(l) ? l : l + '.').join(' ');
       const job = current = {r, announce, told:!!replay};
       const tell = () => { if (job.announce && !job.told) speak(told); job.told = true; };
       const fx = r.none ? '' : r.extras.some(e => e.tier === 'christmas') ? 'xmas' : r.extras.length ? 'big' : 'win';
-      const hold = [{say:lines[0], pose:r.none ? '' : 'cheer', fx, ms:still ? 9000 : 4800},
+      const hold = [{say:lines[0], pose:'', fx, ms:still ? 9000 : 4800},
         ...lines.slice(1).map(line => ({say:line, ms:still ? 6000 : 3000})),
         {say:'', pose:'', fx:'', ms:1200, run:() => { mode = 'idle'; if (current === job) current = null; }}];
       if (still || replay || !running()) { tell(); plan(hold, 'celebrate'); return; }
       const waited = mode === 'waiting';
-      plan([{walk:'drum', face:1}, {say:waited ? 'Here it comes!' : 'Round and round she goes!', pose:'crank', ms:waited ? 1400 : 2600},
-        {say:'', pose:'pull', ms:1000}, {run:tell}, ...hold], 'drawing');
+      plan([{say:waited ? 'Here it comes!' : 'Round and round it goes!', pose:'crank', ms:waited ? 1400 : 2600},
+        ...(r.none ? [] : [{say:'', pose:'pull', ms:1000}]), {run:tell}, ...hold], 'drawing');
     }
     function time(cutoff, now, isLive) {
       if (typeof cutoff !== 'number' || typeof now !== 'number') return;
@@ -2167,12 +2204,12 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
         if (left <= 0 || left > 20000) { if (isLive) waitLive(); else plan([], 'idle'); }
         else say(countText(left));
       } else if (mode === 'idle' && left <= 20000 && left > 1500) {
-        plan([{walk:'drum', face:1}, {pose:'rub', until:() => false}], 'countdown');
+        plan([{pose:'wiggle', until:() => false}], 'countdown');
         say(countText(left));
       }
       if (cutoff !== cut) { cut = cutoff; if (still && mode === 'idle' && said) say(nextLine()); }
     }
-    // Reduced motion or Pause scene changed: stop or restart motion, keeping whatever job he is on.
+    // Reduced motion or Pause scene changed: stop or restart motion, keeping whatever job the scene is on.
     function setStill() {
       const was = still;
       still = reduce || paused;
@@ -2180,25 +2217,11 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
       syncToggle();
       if (was === still) return;
       for (const el of parts) for (const a of el.getAnimations?.() || []) if (!a.animationName) a.cancel();
-      if (still) { x = SPOT.drum; at = 'drum'; face = 1; }
       said = null;
       if ((mode === 'drawing' || mode === 'celebrate') && current) perform(current.r, current.announce, current.told);
       else if (mode === 'waiting') waitLive();
       else plan([], 'idle');
     }
-    btn.addEventListener('click', () => {
-      if (mode !== 'idle') {
-        speak(BUSY);
-        const back = said;
-        clearTimeout(busyTimer);
-        say(BUSY);
-        busyTimer = setTimeout(() => { if (said === BUSY) say(back); }, 1600);
-        return;
-      }
-      const pick = HELLO[hellos++ % HELLO.length], line = typeof pick === 'function' ? pick() : pick;
-      speak(line);
-      plan([{say:line, pose:'wave', ms:1700}, {pose:'', ms:1800}], 'idle');
-    });
     pauseBtn?.addEventListener('click', () => {
       if (mq.matches) {
         optIn = !optIn;
@@ -2214,12 +2237,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     });
     if (!onScreen) new IntersectionObserver(entries => { onScreen = entries[entries.length - 1].isIntersecting; kick(); }).observe(fig);
     document.addEventListener('visibilitychange', kick);
-    const measure = () => { width = fig.clientWidth; sw = btn.offsetWidth; if (said) bw = pos.offsetWidth; placed = ''; place(); };
-    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(fig); else addEventListener('resize', measure);
     mq.addEventListener?.('change', e => { reduce = e.matches && !optIn; setStill(); });
     fig.classList.toggle('is-still', still);
     syncToggle();
-    measure();
     kick();
     const safe = fn => (...args) => { try { fn(...args); } catch { /* The scene never blocks the raffle. */ } };
     return {
@@ -2244,12 +2264,12 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
         const hourly = !found && Number.isFinite(at) && new Date(at).getUTCMinutes() === 0;
         perform({who:who(lastDraw.winner), prize:prizeText(lastDraw), unpaid:lastDraw.status === 'none' || !paid, min:min === null ? '' : amountText(min,drawn,true),
           extras:found ? rows.filter(r => String(r.drawId) === id && r.tier in TIER && r.winner).map(r => ({tier:r.tier, who:who(r.winner), prize:prizeOf(r) === null ? '' : prizeText(r)})) : [],
-          note:hourly ? 'Hourly pick: see Recent winners' : ''}, true);
+          note:hourly ? 'Hourly pick: see the Winners tab' : ''}, true);
       })
     };
   }
-  let santa = null;
-  try { santa = createSanta(); } catch { santa = null; }
+  let scene = null;
+  try { scene = createScene(); } catch { scene = null; }
 
   function startDemo() {
     if (!game) { commonError(new Error('The demo engine could not load.')); return; }
@@ -2285,7 +2305,8 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
   try { seen = sessionStorage.getItem(KEY) === '1'; } catch {}
   if (seen && !force) return;
   let optIn = false;
-  try { optIn = localStorage.getItem('claudemas:motion') === 'on'; } catch {}
+  optIn = true;
+  try { optIn = localStorage.getItem('claudemas:motion') !== 'off'; } catch {}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches && !optIn;
   const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'; // --ease-out
   const EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';  // --ease-expo (openings)
@@ -2313,19 +2334,14 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     }
     const stage = document.createElement('div');
     stage.className = 'intro-stage';
-    stage.innerHTML = '<h2 class="intro-title" data-step>Merry Claudemas!</h2>'
+    const holly = side => '<svg class="intro-holly ' + side + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg>';
+    stage.innerHTML = '<h2 class="intro-title" data-step><span class="it-a">' + holly('l') + 'Merry' + holly('r') + '</span> <span class="it-b">Claudemas</span></h2>'
+      + '<svg class="intro-bell" data-step viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-bell"/></svg>'
       + '<ul class="intro-lines">'
       + '<li data-step>A winner every 10 minutes</li>'
       + '<li data-step>A daily draw at midnight</li>'
       + '<li data-step class="grand">The Grand Christmas Raffle · Dec 25</li>'
       + '</ul>';
-    const santaSrc = document.querySelector('#santa svg');
-    if (santaSrc) {
-      const s = santaSrc.cloneNode(true);
-      s.setAttribute('class', 'intro-santa');
-      s.setAttribute('data-step', '');
-      stage.prepend(s);
-    }
     const skip = document.createElement('button');
     skip.type = 'button';
     skip.className = 'intro-skip';
@@ -2335,15 +2351,15 @@ a.payout-badge::after { content:''; position:absolute; inset:-10px -6px; }
     try { sessionStorage.setItem(KEY, '1'); } catch {}
 
     const steps = [...stage.querySelectorAll('[data-step]')];
-    const [santa, title, ...lines] = santaSrc ? steps : [null, ...steps];
+    const [title, bell, ...lines] = steps;
     const anims = [];
     const fadeIn = (el, delay, from) => el && anims.push(el.animate(
       reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
       { duration: reduce ? 200 : 800, delay: reduce ? Math.min(delay, 600) : delay, easing: EXPO, fill: 'both' }));
     // Sequence (a marketing opening, Taste 700–900 ms reveals; one beat per line, 600 ms apart)
     anims.push(root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 150 : 400, easing: EASE, fill: 'both' }));
-    fadeIn(santa, 200, 'translateX(-60px)');
-    fadeIn(title, 450, 'translateY(28px)');
+    fadeIn(title, 250, 'translateY(28px)');
+    fadeIn(bell, 700, 'translateY(-14px)');
     lines.forEach((el, i) => fadeIn(el, 1500 + i * 600, 'translateY(18px)'));
     const TOTAL = reduce ? 4200 : 6200; // hold so the last line can be read, then leave
 

@@ -5,16 +5,20 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet'];
+const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet', 'x-tick', 'x-admin'];
 const root = fileURLToPath(new URL('.', import.meta.url));
-const handlers = Object.fromEntries(
-  await Promise.all(ROUTES.map(async (r) => [r, (await import(`./api/${r}.js`)).default])),
+// A map without a prototype: /api/constructor or /api/valueOf must be "not found", never an inherited function.
+const handlers = Object.assign(
+  Object.create(null),
+  Object.fromEntries(await Promise.all(ROUTES.map(async (r) => [r, (await import(`./api/${r}.js`)).default]))),
 );
 
 // Only these files are public. Everything else (lib/, api/ source, package files, .env) is never served.
 const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8', 'no-cache'],
   '/index.html': ['index.html', 'text/html; charset=utf-8', 'no-cache'],
+  // Owner console for Santa Claude on X. The page holds no secrets; its API needs Bearer ADMIN_SECRET.
+  '/admin': ['admin.html', 'text/html; charset=utf-8', 'no-store'],
   '/og.png': ['og.png', 'image/png', 'public, max-age=86400'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml', 'public, max-age=86400'],
   '/favicon-32.png': ['favicon-32.png', 'image/png', 'public, max-age=86400'],
@@ -55,10 +59,10 @@ export function createAppServer() {
       return res.end();
     }
 
-    const api = path.match(/^\/api\/([a-z]+)\/?$/);
+    const api = path.match(/^\/api\/([a-z]+(?:-[a-z]+)*)\/?$/);
     if (api) {
-      const handler = handlers[api[1]];
-      if (!handler) return notFound(res);
+      const handler = Object.hasOwn(handlers, api[1]) ? handlers[api[1]] : null;
+      if (typeof handler !== 'function') return notFound(res);
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
       try {
         await handler(req, res);

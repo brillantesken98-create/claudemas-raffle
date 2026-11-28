@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Santa Claude's post office · CLAUDEMAS RAFFLE</title>
+<meta name="description" content="Owner console: review and approve Santa Claude's posts before they go to X.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root {
+  color-scheme: light;
+  --snow: #ffffff;
+  --cream: #fff8ea;
+  --mint: #e8f7ec;
+  --pine: #2f7a5d;
+  --berry-ui: #cf3836;
+  --berry-dark: #b3282d;
+  --ink: #3a1f26;
+  --muted: #5d4a50;
+  --edge: #ecd5cd;
+  --rose: #ffe1dc;
+  --sky: #9adfe9;
+  --butter: #ffe7b0;
+  --line: #6b2430;
+  --line-w: 2.5px;
+  --card-w: 3px;
+  --edge-sm: 0 3px 0 var(--line);
+  --edge-md: 0 4px 0 var(--line);
+  --edge-press: 0 1px 0 var(--line);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-card: 24px;
+  --r-inner: 14px;
+  --r-btn: 16px;
+  --s-1: 6px; --s-2: 10px; --s-3: 16px; --s-4: 24px; --s-5: 36px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore: the facts JSON is literal data */
+  font-family: ui-rounded, "Avenir Next", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink); background: var(--sky); font-size: 100%; line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 0; min-height: 100dvh; margin: 0; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; font-weight: 800; }
+p { text-wrap: pretty; }
+ul { padding: 0; list-style: none; }
+::selection { background: var(--butter); color: var(--ink); }
+[hidden] { display: none !important; }
+.wrap { width: min(100% - 32px, 760px); margin-inline: auto; padding-block: var(--s-4) var(--s-5); display: grid; gap: var(--s-4); }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+header.top h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); }
+header.top p { color: var(--ink); max-width: 46ch; margin-top: var(--s-1); }
+p { max-width: 70ch; }
+a { color: var(--ink); text-underline-offset: 3px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+.card { background: var(--snow); border: var(--card-w) solid var(--line); border-radius: var(--r-card); box-shadow: var(--edge-md); padding: var(--s-3); display: grid; gap: var(--s-3); min-width: 0; } /* taste-skill-ignore: the site's flat sticker edge */
+.card.cream { background: var(--cream); }
+.card h2 { font-size: 1.15rem; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; line-height: 1.22; }
+button:disabled { cursor: default; }
+.btn { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 10px 17px; border-radius: var(--r-btn); font-weight: 800; background: var(--snow); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out), background-color 150ms ease; } /* taste-skill-ignore: the site's flat sticker edge */
+.btn.primary { color: var(--snow); background: var(--berry-ui); }
+.btn.go { color: var(--snow); background: var(--pine); }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: var(--edge-press); } /* taste-skill-ignore: the site's flat sticker edge */
+.btn:disabled { box-shadow: none; border-color: var(--muted); background: var(--edge); color: var(--muted); } /* taste-skill-ignore: the site's flat sticker edge */
+@media (hover: hover) { .btn:not(.primary):not(.go):hover:not(:disabled) { background: var(--cream); } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:active:not(:disabled) { transform: none; } }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+label { font-weight: 800; display: block; margin-bottom: var(--s-1); }
+.hint { color: var(--muted); margin-top: var(--s-2); max-width: 60ch; }
+input[type=password], textarea { width: 100%; min-height: 46px; padding: 10px 12px; background: var(--snow); border: var(--line-w) solid var(--line); border-radius: var(--r-inner); caret-color: var(--berry-ui); }
+textarea { min-height: 112px; resize: vertical; line-height: 1.4; }
+.row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.row.spread { justify-content: space-between; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--s-2); }
+.stat { background: var(--cream); border: var(--line-w) solid var(--line); border-radius: var(--r-inner); padding: var(--s-2) 12px; min-width: 0; }
+.stat dt { color: var(--muted); font-size: .88rem; font-weight: 700; }
+.stat dd { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.notice { border: var(--line-w) solid var(--line); border-radius: var(--r-inner); padding: var(--s-2) 12px; background: var(--butter); font-weight: 650; }
+.notice.bad { background: var(--rose); }
+.notice.good { background: var(--mint); }
+
+.stack { display: grid; gap: var(--s-4); }
+.stack.tight { gap: var(--s-3); }
+main { display: grid; gap: var(--s-4); }
+.posts { display: grid; gap: var(--s-3); }
+.post-head { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-2); align-items: center; }
+.chip { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 11px; border-radius: 14px; border: 2px solid var(--line); font-size: .86rem; font-weight: 800; background: var(--butter); }
+.chip.approved { background: var(--mint); }
+.chip.posted { background: var(--pine); color: var(--snow); }
+.chip.blocked, .chip.failed { background: var(--rose); color: var(--berry-dark); }
+.chip.rejected, .chip.expired { background: var(--edge); color: var(--muted); }
+.kind { font-weight: 800; }
+.meta { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.post-text { background: var(--cream); border: var(--line-w) solid var(--line); border-radius: var(--r-inner); padding: 12px; font-size: 1.05rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post-text.empty { color: var(--muted); font-size: 1rem; }
+.guard { font-weight: 700; }
+.guard.ok { color: var(--pine); }
+.guard.no { color: var(--berry-dark); }
+.reasons { display: grid; gap: 2px; padding-left: 1.1em; list-style: disc; color: var(--berry-dark); font-weight: 650; }
+details { border: var(--line-w) solid var(--edge); border-radius: var(--r-inner); background: var(--snow); }
+summary { min-height: 44px; display: flex; align-items: center; padding: 6px 12px; font-weight: 800; cursor: pointer; border-radius: var(--r-inner); }
+pre.facts { margin: 0; padding: 0 12px 12px; font-family: var(--mono); font-size: .84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.count { font-variant-numeric: tabular-nums; font-weight: 800; }
+.count.over { color: var(--berry-dark); }
+.empty-list { text-align: center; padding: var(--s-4) var(--s-3); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 420px) { .actions .btn { flex: 1 1 calc(50% - var(--s-2)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Santa Claude's post office</h1>
+      <p>Read every post before it goes to X. Nothing is sent without your yes while the mode is approve-first.</p>
+    </div>
+    <div class="row">
+      <a class="back" href="/">Back to the raffle</a>
+      <button class="btn" id="sign-out" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <p class="notice" id="live" role="status" aria-live="polite" hidden></p>
+
+  <main>
+    <form class="card cream" id="sign-in" hidden>
+      <h2>Sign in</h2>
+      <div>
+        <label for="secret">Admin secret</label>
+        <input id="secret" type="password" autocomplete="current-password" required aria-describedby="secret-hint">
+        <p class="hint" id="secret-hint">The value of ADMIN_SECRET from your host's dashboard. It stays in this tab only and is forgotten when you close it.</p>
+      </div>
+      <div class="row"><button class="btn primary" type="submit">Open the post office</button></div>
+    </form>
+
+    <div class="stack" id="console" hidden>
+      <section class="card" aria-labelledby="status-title">
+        <div class="row spread">
+          <h2 id="status-title">Today</h2>
+          <button class="btn" id="refresh" type="button">Refresh</button>
+        </div>
+        <dl class="stats" id="stats"></dl>
+        <p class="notice" id="config-note" hidden></p>
+      </section>
+
+      <form class="card cream" id="news" aria-labelledby="news-title">
+        <h2 id="news-title">Site news</h2>
+        <div>
+          <label for="note">What changed on the site?</label>
+          <textarea id="note" maxlength="500" required aria-describedby="note-hint"></textarea>
+          <p class="hint" id="note-hint">Plain facts, up to 500 characters. Santa Claude rewrites it in his voice and adds nothing. The draft lands below for your approval.</p>
+        </div>
+        <div class="row"><button class="btn go" type="submit">Write a draft</button></div>
+      </form>
+
+      <section class="stack tight" aria-labelledby="posts-title">
+        <h2 id="posts-title">Posts</h2>
+        <ul class="posts" id="posts"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const API = '/api/x-admin';
+  const KEY = 'claudemas-admin-secret';
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) if (k !== null && k !== undefined) n.append(k);
+    return n;
+  };
+  const store = {
+    get() { try { return sessionStorage.getItem(KEY) || ''; } catch { return memory; } },
+    set(v) { memory = v; try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch { /* private mode: memory only */ } },
+  };
+  let memory = '';
+  let busy = false;
+  let editing = null; // id of the post being edited
+  let lastPosts = [];
+
+  const KIND = { winners_roundup: 'Winners roundup', tier_winner: 'Big draw winner', chatter: 'Christmas chatter', site_news: 'Site news' };
+  const STATUS = { draft: 'Draft', approved: 'Approved, waiting to post', posting: 'Posting now', posted: 'Posted', rejected: 'Rejected', blocked: 'Blocked by the guard', failed: 'Failed', expired: 'Expired, out of date' };
+
+  function say(text, tone = '') {
+    const n = $('live');
+    n.hidden = !text;
+    n.className = 'notice' + (tone ? ' ' + tone : '');
+    n.textContent = text || '';
+  }
+
+  // Same counting as the server guard (links 23, wide characters 2). The server's number is the one that decides.
+  function weighted(text) {
+    let n = 0;
+    const rest = text.normalize('NFC').replace(/https?:\/\/[^\s]+/gi, () => { n += 23; return ''; });
+    for (const ch of rest) {
+      const c = ch.codePointAt(0);
+      n += (c <= 4351) || (c >= 8192 && c <= 8205) || (c >= 8208 && c <= 8223) || (c >= 8242 && c <= 8247) ? 1 : 2;
+    }
+    return n;
+  }
+
+  async function api(method, body) {
+    const res = await fetch(API, {
+      method,
+      headers: { Authorization: 'Bearer ' + store.get(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+    });
+    let json = null;
+    try { json = await res.json(); } catch { json = null; }
+    return { status: res.status, json };
+  }
+
+  function showSignIn(message) {
+    store.set('');
+    $('console').hidden = true;
+    $('sign-out').hidden = true;
+    $('sign-in').hidden = false;
+    say(message || '', message ? 'bad' : '');
+    $('secret').focus();
+  }
+
+  function explain(r) {
+    if (r.status === 401) return 'That secret was not accepted.';
+    if (r.status === 429) return 'Too many wrong attempts. Wait 10 minutes, then try again.';
+    if (r.status === 503 && r.json && r.json.missing) return 'Not configured: ' + r.json.missing.join(', ') + ' is missing on the server.';
+    if (r.status === 409 && r.json && r.json.error === 'the post changed, read it again') return 'The post changed since you loaded it. Read it again below, then approve it.';
+    if (r.json && r.json.reasons) return (r.json.error || 'Not possible') + ': ' + r.json.reasons.join('; ');
+    return (r.json && r.json.error) || 'Something went wrong (' + r.status + ').';
+  }
+
+  async function load(quiet) {
+    if (!store.get()) return showSignIn();
+    let r;
+    try { r = await api('GET'); } catch { return say('Could not reach the server. Check your connection and try again.', 'bad'); }
+    if (r.status === 401) return showSignIn('That secret was not accepted. Try again.');
+    if (r.status === 429) return showSignIn('Too many wrong attempts. Wait 10 minutes, then try again.');
+    if (r.status !== 200 || !r.json) {
+      if (r.status === 503 && r.json && r.json.missing && r.json.missing.includes('ADMIN_SECRET')) return showSignIn('Not configured: set ADMIN_SECRET (16 characters or more) on the server first.');
+      return say(explain(r), 'bad');
+    }
+    $('sign-in').hidden = true;
+    $('console').hidden = false;
+    $('sign-out').hidden = false;
+    renderStatus(r.json.status);
+    lastPosts = r.json.posts;
+    renderPosts();
+    if (!quiet) say('');
+  }
+
+  function renderStatus(s) {
+    const stat = (k, v) => el('div', { className: 'stat' }, el('dt', { textContent: k }), el('dd', { textContent: v }));
+    $('stats').replaceChildren(
+      stat('Posting', s.enabled ? 'Switched on' : 'Switched off'),
+      stat('Mode', s.mode === 'automatic' ? 'Automatic' : 'Approve-first'),
+      stat('Posted today', s.postedToday + ' of ' + s.dailyCap),
+      stat('Claude API key', s.writerConfigured ? 'Set' : 'Missing'),
+      stat('X keys', s.xConfigured ? 'Set' : 'Missing'),
+    );
+    const note = $('config-note');
+    const parts = [];
+    if (s.missing.length) parts.push('Not configured: ' + s.missing.join(', ') + '. ' + (s.writerConfigured ? '' : 'No drafts can be written. ') + (s.xConfigured ? '' : 'Nothing can be posted.'));
+    if (!s.enabled) parts.push('X_ENABLED is not "true", so the scheduler does nothing yet.');
+    if (s.mode === 'automatic') parts.push('Automatic mode: drafts that pass the guard are posted without waiting for you.');
+    note.hidden = !parts.length;
+    note.className = 'notice' + (s.missing.length ? ' bad' : '');
+    note.textContent = parts.join(' ');
+  }
+
+  function when(v) {
+    if (!v) return '';
+    const d = new Date(v);
+    return isNaN(d) ? '' : d.toLocaleString('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Manila';
+  }
+
+  function renderPosts() {
+    const list = $('posts');
+    if (!lastPosts.length) {
+      list.replaceChildren(el('li', { className: 'card cream empty-list' },
+        el('p', { textContent: 'No posts yet. Drafts appear here after the scheduler runs, or write a site news draft above.' })));
+      return;
+    }
+    list.replaceChildren(...lastPosts.map(renderPost));
+    if (editing !== null) { const t = document.getElementById('edit-' + editing); if (t) t.focus(); }
+  }
+
+  function renderPost(p) {
+    const li = el('li', { className: 'card' });
+    const head = el('div', { className: 'post-head' },
+      el('span', { className: 'chip ' + p.status, textContent: STATUS[p.status] || p.status }),
+      el('span', { className: 'kind', textContent: KIND[p.kind] || p.kind }),
+      el('span', { className: 'meta', textContent: '#' + p.id + ' · ' + when(p.postedAt || p.createdAt) }));
+    li.append(head);
+
+    const isEditing = editing === p.id;
+    if (isEditing) {
+      const ta = el('textarea', { id: 'edit-' + p.id, value: p.text || '' });
+      ta.setAttribute('aria-describedby', 'count-' + p.id);
+      const count = el('p', { id: 'count-' + p.id, className: 'count' });
+      const upd = () => { const n = weighted(ta.value); count.textContent = n + ' of 280 characters'; count.classList.toggle('over', n > 280); };
+      ta.addEventListener('input', upd); upd();
+      li.append(el('div', {}, el('label', { htmlFor: 'edit-' + p.id, textContent: 'Edit post #' + p.id }), ta, count),
+        el('div', { className: 'row actions' },
+          button('Save and check', 'go', () => act({ action: 'edit', id: p.id, text: ta.value }, 'Saved. The guard checked it again.', () => { editing = null; })),
+          button('Cancel', '', () => { editing = null; renderPosts(); })));
+      return li;
+    }
+
+    li.append(el('p', { className: 'post-text' + (p.text ? '' : ' empty'), textContent: p.text || 'Not written yet.' }));
+    if (p.text) {
+      const g = p.guard;
+      li.append(el('p', { className: 'guard ' + (g.ok ? 'ok' : 'no'), textContent: (g.ok ? 'Guard passed' : 'Guard failed') + ' · ' + g.length + ' of 280 characters' }));
+      if (!g.ok) li.append(el('ul', { className: 'reasons' }, ...g.reasons.map((r) => el('li', { textContent: r }))));
+    } else if (p.reasons) {
+      li.append(el('p', { className: 'guard no', textContent: p.reasons }));
+    }
+    if (p.error) li.append(el('p', { className: 'notice bad', textContent: p.error }));
+    if (p.tweetId) li.append(el('p', {}, el('a', { className: 'back', href: 'https://x.com/i/status/' + encodeURIComponent(p.tweetId), rel: 'noopener noreferrer', target: '_blank', textContent: 'Open the post on X (new tab)' })));
+
+    li.append(el('details', {}, el('summary', { textContent: 'Facts it was written from' }),
+      el('pre', { className: 'facts', textContent: JSON.stringify(p.facts, null, 2) })));
+
+    const a = [];
+    const st = p.status;
+    if (st === 'draft' && p.text) a.push(button('Approve', 'go', () => act({ action: 'approve', id: p.id, updatedAt: p.updatedAt }, 'Approved. It goes out on the next scheduler run.')));
+    if (st === 'failed') a.push(button('Retry', 'go', () => act({ action: 'retry', id: p.id, updatedAt: p.updatedAt }, 'Queued again. It goes out on the next scheduler run.')));
+    if (['draft', 'approved', 'blocked', 'failed'].includes(st)) a.push(button('Edit', '', () => { editing = p.id; renderPosts(); }));
+    if (['draft', 'approved', 'blocked', 'failed', 'rejected'].includes(st)) a.push(button('Regenerate', '', () => act({ action: 'regenerate', id: p.id }, 'Santa Claude wrote it again.')));
+    if (['draft', 'approved', 'blocked', 'failed'].includes(st)) a.push(button('Reject', 'primary', () => act({ action: 'reject', id: p.id }, 'Rejected. It will not be posted.')));
+    if (a.length) {
+      const row = el('div', { className: 'row actions' }, ...a);
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', 'Actions for post #' + p.id);
+      li.append(row);
+    }
+    return li;
+  }
+
+  function button(label, tone, onClick) {
+    const b = el('button', { type: 'button', className: 'btn' + (tone ? ' ' + tone : ''), textContent: label });
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  async function act(body, okText, onOk) {
+    if (busy) return;
+    busy = true;
+    document.querySelectorAll('#console button').forEach((b) => { b.disabled = true; });
+    say('Working…');
+    let r;
+    try { r = await api('POST', body); } catch { r = null; }
+    busy = false;
+    if (r && r.status === 401) return showSignIn('That secret was not accepted. Sign in again.');
+    const ok = r && r.status === 200;
+    if (ok && onOk) onOk();
+    await load(true);
+    document.querySelectorAll('#console button').forEach((b) => { b.disabled = false; });
+    if (!r) return say('Could not reach the server. Nothing was changed.', 'bad');
+    if (!ok) return say(explain(r), 'bad');
+    const blocked = r.json.post && r.json.post.status === 'blocked';
+    say(blocked ? 'Saved, but the guard blocked it. See the reasons on the post.' : okText + (r.json.note ? ' Note: ' + r.json.note + '.' : ''), blocked ? 'bad' : 'good');
+    return true;
+  }
+
+  $('sign-in').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('secret').value.trim();
+    if (!v) return;
+    store.set(v);
+    $('secret').value = '';
+    load();
+  });
+  $('sign-out').addEventListener('click', () => showSignIn('Signed out.'));
+  $('refresh').addEventListener('click', () => load().then(() => say('Up to date.', 'good')));
+  $('news').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const note = $('note').value.trim();
+    if (note.length < 3) return say('Write a short note first.', 'bad');
+    if (await act({ action: 'add_news', note }, 'Draft written. Read it below, then approve it.')) $('note').value = '';
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

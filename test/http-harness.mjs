@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const STATIC_TYPES = { svg: 'image/svg+xml', png: 'image/png', txt: 'text/plain; charset=utf-8', xml: 'application/xml' };
-const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet'];
+const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet', 'x-tick', 'x-admin'];
 const root = fileURLToPath(new URL('..', import.meta.url));
 const handlers = Object.fromEntries(
   await Promise.all(ROUTES.map(async (r) => [r, (await import(`../api/${r}.js`)).default])),
@@ -14,7 +14,7 @@ const handlers = Object.fromEntries(
 export function createHarness() {
   return createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
-    const m = path.match(/^\/api\/([a-z]+)\/?$/);
+    const m = path.match(/^\/api\/([a-z]+(?:-[a-z]+)*)\/?$/);
     if (m && handlers[m[1]]) {
       try {
         await handlers[m[1]](req, res);

@@ -69,3 +69,35 @@ services:
         value: "0"
       # PRIZE_TOKEN_MIN, PRIZE_TOKEN_RESERVE and SOL_FEE_RESERVE_SOL only apply while PRIZE_TOKEN_MINT is set;
       # with it unset prizes are SOL and these three are ignored.
+
+      # Santa Claude on X (lib/xbot.js). Master switch: nothing is drafted or posted until X_ENABLED is "true".
+      - key: X_ENABLED
+        value: "false"
+      # "false" = approve-first: every post waits for the owner at /admin. "true" posts guard-passing drafts by itself.
+      - key: X_AUTOPOST
+        value: "false"
+      # Most posts per Manila day, hours between winners roundups, and Christmas chatter posts per day.
+      # Drafts never exceed the cap: roundups (24 / X_ROUNDUP_HOURS) and one big-draw winner come first, chatter gets
+      # what is left. With 8 and 4 that is 1 chatter post a day; set X_DAILY_CAP to 9 for 2.
+      # Optional X_TOKEN_SYMBOL (the raffle token's ticker, set in the dashboard) allows that one $CASHTAG in posts.
+      - key: X_DAILY_CAP
+        value: "8"
+      - key: X_ROUNDUP_HOURS
+        value: "4"
+      - key: X_CHATTER_PER_DAY
+        value: "2"
+      # Claude API key (writes the posts) and the X app's OAuth 1.0a user-context keys (Read and write access).
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: X_API_KEY
+        sync: false
+      - key: X_API_SECRET
+        sync: false
+      - key: X_ACCESS_TOKEN
+        sync: false
+      - key: X_ACCESS_SECRET
+        sync: false
+      # Password for the /admin console: a long random value (16 characters or more, not one repeated
+      # character), entered in the dashboard. Ten wrong tries lock the console for 10 minutes.
+      - key: ADMIN_SECRET
+        sync: false

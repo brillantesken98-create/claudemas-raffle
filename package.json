@@ -7,10 +7,12 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:db": "node --env-file=.env.local --test test/*.test.js",
     "draw:local": "node --env-file=.env.local scripts/run-draw.mjs",
     "schedule": "node --env-file=.env.local scripts/schedule.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
     "@neondatabase/serverless": "1.2.2",
     "@solana/spl-token": "0.4.15",
     "@solana/web3.js": "1.99.0",

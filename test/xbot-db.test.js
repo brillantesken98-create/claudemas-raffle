@@ -203,6 +203,36 @@ describe('xbot scheduler', { skip: HAS_DB ? false : 'DATABASE_URL is not set' },
     assert.equal(all[1].facts.nothingPaidYet, true);
   });
 
+  test('rule facts say 15% and carry the Christmas fund as an exact amount (roundup and chatter)', async () => {
+    await seed();
+    // the fund ledger: three finished draws put in 0.5 + 1 + 0.25 ANT, a void draw and another asset do not count
+    await q(`UPDATE $S.draws SET christmas_contrib = 500000000 WHERE draw_id = $1`, [LAST - 2 * MIN10], cfg);
+    await q(`UPDATE $S.draws SET christmas_contrib = 1000000000 WHERE draw_id = $1`, [LAST - MIN10], cfg);
+    await q(`UPDATE $S.draws SET christmas_contrib = 250000000 WHERE draw_id = $1`, [LAST], cfg);
+    await q(`INSERT INTO $S.draws (draw_id, status, prize_mint, prize_symbol, prize_decimals, christmas_contrib) VALUES ($1, 'void', $2, 'ANT', 9, 9000000000)`, [LAST - 9 * MIN10, ANT.mint], cfg);
+    await q(`INSERT INTO $S.draws (draw_id, status, christmas_contrib) VALUES ($1, 'done', 7000000000)`, [LAST - 8 * MIN10], cfg);
+    const w = fakeWriter();
+    await tick({ writer: w });
+    const [roundup] = await byKind('winners_roundup');
+    assert.deepEqual(roundup.facts.rules, [
+      'a draw runs every 10 minutes',
+      'each 10-minute winner gets 15% of the pool',
+      '5% of the pool goes into the Christmas fund at every draw',
+      'the Christmas Day winner gets the whole Christmas fund',
+    ]);
+    assert.equal(roundup.facts.christmasFundSoFar, '1.75 ANT');
+    const [chatter] = await byKind('chatter');
+    assert.equal(chatter.facts.christmasFundSoFar, '1.75 ANT');
+    assert.ok(chatter.facts._meta.day, 'chatter bookkeeping kept');
+    assert.ok(!JSON.stringify(await rows()).includes('20%'));
+    // after the Christmas draw takes the fund out there is no fund fact
+    await q(`UPDATE $S.draws SET christmas_award = 1750000000 WHERE draw_id = $1`, [LAST], cfg);
+    await q(`TRUNCATE $S.x_posts RESTART IDENTITY`, [], cfg);
+    await tick({ writer: w });
+    assert.equal((await byKind('winners_roundup'))[0].facts.christmasFundSoFar, undefined);
+    assert.equal((await byKind('chatter'))[0].facts.christmasFundSoFar, undefined);
+  });
+
   test('tier winners: daily and christmas get a post each, hourly does not', async () => {
     await addDraw(LAST, [['tenMinute', W1, '1000000000', 'paid'], ['hourly', W2, '2000000000', 'paid'], ['daily', W2, '5000000000', 'paid'], ['christmas', W3, '7000000000', 'paid']]);
     const w = fakeWriter();

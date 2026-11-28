@@ -18,8 +18,8 @@ import {
 import { Keypair, PublicKey, sendAndConfirmTransaction, SystemProgram, Transaction } from '@solana/web3.js';
 import { loadConfig } from '../lib/config.js';
 import { ensureSchema, q } from '../lib/db.js';
-import { computePool, runDraw } from '../lib/draw.js';
-import { cutoffFor } from '../lib/fair.js';
+import { christmasFund, computePool, runDraw } from '../lib/draw.js';
+import { cutoffFor, pctOf } from '../lib/fair.js';
 import { LOW_SOL_ERROR, retryPendingPayouts, SimulatedCrash } from '../lib/payouts.js';
 import { minPayoutFor, getPrizeAsset } from '../lib/prize.js';
 import { connection, getMintInfo, getTokenPoolBalance } from '../lib/solana.js';
@@ -70,6 +70,10 @@ async function snap() {
 const fmt = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.toString()]));
 const payoutRow = async (id) => (await q(`SELECT * FROM $S.payouts WHERE draw_id = $1 AND tier = 'tenMinute'`, [id], cfg))[0];
 const drawRow = async (id) => (await q(`SELECT * FROM $S.draws WHERE draw_id = $1`, [id], cfg))[0];
+// Rules under test: 15% to the 10-minute winner, 5% of the same pool into the Christmas fund (kept in the wallet).
+const TEN = cfg.rules.tenMinutePct;
+const FUND = cfg.rules.christmasFundPct;
+const fundNow = async () => christmasFund(cfg, await getPrizeAsset(cfg));
 const unpaid = async () =>
   BigInt((await q(`SELECT COALESCE(SUM(lamports),0)::text s FROM $S.payouts WHERE status IN ('owed','sending','failed') AND mint = $1`, [MINT], cfg))[0].s);
 
@@ -105,6 +109,7 @@ async function moveSol(from, to, lamports) {
 async function checkPaidDraw(id, label, { expectNewAta = null } = {}) {
   const before = await snap();
   const owedBefore = await unpaid();
+  const fundBefore = await fundNow();
   const r = await runDraw(cfg, { drawId: id, log: (m) => log(`  [${label}] ${m}`) });
   const d = await drawRow(id);
   assert.equal(d.prize_mint, MINT, 'asset recorded on draw');
@@ -112,8 +117,10 @@ async function checkPaidDraw(id, label, { expectNewAta = null } = {}) {
   assert.equal(Number(d.prize_decimals), info.decimals);
   assert.equal(d.ticket_count, 5);
   const pool = BigInt(d.pool_lamports);
-  assert.equal(pool, before.prizeTok - owedBefore, 'pool = prize wallet token balance - reserve(0) - unpaid');
-  const prize = (pool * 20n) / 100n;
+  assert.equal(pool, before.prizeTok - owedBefore - fundBefore, 'pool = prize wallet token balance - reserve(0) - unpaid - Christmas fund');
+  const prize = pctOf(pool, TEN);
+  assert.equal(BigInt(d.christmas_contrib), pctOf(pool, FUND), 'Christmas contribution = floor(5% pool), in the prize token');
+  assert.equal(await fundNow(), fundBefore + pctOf(pool, FUND), 'fund grew by exactly the contribution');
   const p = await payoutRow(id);
   assert.equal(p.mint, MINT, 'payout stores its mint');
   assert.equal(BigInt(p.lamports), prize);
@@ -122,7 +129,7 @@ async function checkPaidDraw(id, label, { expectNewAta = null } = {}) {
   const wn = nameOf[p.winner];
   const t = await txInfo(p.signature);
   assert.equal(t.err, null);
-  assert.equal(t.amount, prize, 'transferChecked amount = floor(20% pool)');
+  assert.equal(t.amount, prize, 'transferChecked amount = floor(15% pool)');
   assert.equal(t.dest, ata(p.winner).toBase58(), 'sent to winner ATA');
   assert.equal(t.source, ata(cfg.prizeWallet).toBase58(), 'sent from prize ATA');
   assert.equal(t.ataIx, 'createIdempotent', 'one tx with createIdempotent + transferChecked');
@@ -227,6 +234,7 @@ log(`D1 re-run: skipped=${ra2.skipped} reason=${ra2.reason}; balances unchanged`
 // ---------- Draw 2: crash after signature stored, resume pays once ----------
 const B = ids.shift();
 const midB0 = await snap();
+const fundB0 = await fundNow();
 let crashedSig = null;
 await assert.rejects(
   runDraw(cfg, { drawId: B, hooks: { afterSignatureStored: async (p) => { crashedSig = p.signature; throw new SimulatedCrash(); } } }),
@@ -239,7 +247,7 @@ assert.equal(pbCrash.mint, MINT);
 assert.equal((await conn.getSignatureStatuses([crashedSig], { searchTransactionHistory: true })).value[0], null, 'not broadcast');
 assert.deepEqual(await snap(), midB0, 'nothing moved at crash');
 const prizeB = BigInt(pbCrash.lamports);
-assert.equal(prizeB, (midB0.prizeTok * 20n) / 100n, 'D2 pool reflects D1 payout');
+assert.equal(prizeB, pctOf(midB0.prizeTok - fundB0, TEN), 'D2 pool reflects D1 payout and excludes the fund');
 const rbLive = await runDraw(cfg, { drawId: B });
 assert.equal(rbLive.reason, 'in_progress');
 await q(`UPDATE $S.draws SET lease_until = now() - interval '1 second' WHERE draw_id = $1`, [B], cfg);
@@ -295,6 +303,7 @@ log(`low-SOL: moved ${moved} lamports prize->payer (${sigOut}); prize SOL ${solB
 assert.ok(solLow < cfg.prize.solFeeReserveLamports);
 const L = ids.shift();
 const beforeL = await snap();
+const fundL = await fundNow();
 const rl = await runDraw(cfg, { drawId: L, log: (m) => log(`  [LOW] ${m}`) });
 const pl = await payoutRow(L);
 assert.equal(pl.status, 'failed');
@@ -321,7 +330,7 @@ const afterR = await snap();
 const wnL = nameOf[pr.winner];
 assert.equal(afterR[wnL] - beforeR[wnL], BigInt(pr.lamports), 'retry paid exactly once');
 assert.equal(beforeR.prizeTok - afterR.prizeTok, BigInt(pr.lamports));
-assert.equal(BigInt(pr.lamports), (beforeL.prizeTok * 20n) / 100n);
+assert.equal(BigInt(pr.lamports), pctOf(beforeL.prizeTok - fundL, TEN));
 const tR = await txInfo(pr.signature);
 log(`LOW retry: paid sig=${pr.signature} amount=${pr.lamports} winner=${wnL} winnerTok ${beforeR[wnL]}->${afterR[wnL]} ataIx=${tR.ataIx} fee=${tR.fee}`);
 await q(`UPDATE $S.payouts SET updated_at = now() - interval '3 minutes' WHERE draw_id = $1`, [L], cfg);
@@ -333,7 +342,7 @@ log('LOW second retry: nothing claimed; balances unchanged');
 {
   const asset = await getPrizeAsset(cfg);
   assert.equal(minPayoutFor(asset, cfg), 10n ** BigInt(info.decimals), 'default minimum = 1 whole token');
-  const hiCfg = { ...cfg, prize: { ...cfg.prize, tokenMinUi: '900000000' } }; // above any 20% award here
+  const hiCfg = { ...cfg, prize: { ...cfg.prize, tokenMinUi: '900000000' } }; // above any 15% award here
   const M = ids.shift();
   const beforeM = await snap();
   const poolM = await computePool(cfg);
@@ -341,11 +350,11 @@ log('LOW second retry: nothing claimed; balances unchanged');
   const pm = await payoutRow(M);
   assert.equal(pm.status, 'none');
   assert.equal(pm.signature, null);
-  assert.equal(BigInt(pm.lamports), (poolM * 20n) / 100n);
+  assert.equal(BigInt(pm.lamports), pctOf(poolM, TEN));
   assert.ok(BigInt(pm.lamports) < minPayoutFor(asset, hiCfg));
   assert.deepEqual(await snap(), beforeM, 'nothing moved');
-  assert.equal(await computePool(cfg), poolM, "pool unchanged: a 'none' award stays in the pool");
-  log(`MIN drawId=${M} award=${pm.lamports} < min ${minPayoutFor(asset, hiCfg)} -> status=${pm.status}, signature=${pm.signature}; pool ${poolM} unchanged`);
+  assert.equal(await computePool(cfg), poolM - pctOf(poolM, FUND), "a 'none' award stays in the pool; only the Christmas contribution left it");
+  log(`MIN drawId=${M} award=${pm.lamports} < min ${minPayoutFor(asset, hiCfg)} -> status=${pm.status}, signature=${pm.signature}; pool ${poolM} -> ${poolM - pctOf(poolM, FUND)} (5% to the fund)`);
 }
 
 // ---------- API: exact decimal-string fields next to the numeric ones ----------
@@ -361,6 +370,12 @@ const getJson = async (path) => (await fetch(API + path)).json();
   assert.equal(st.poolRaw, expPool.toString());
   assert.equal(st.poolLamports, Number(expPool));
   assert.equal(st.reserveRaw, '0');
+  const expFund = await fundNow();
+  assert.ok(expFund > 0n);
+  assert.equal(st.christmasFundRaw, expFund.toString(), 'state shows the fund in the prize token');
+  assert.equal(st.christmasFundLamports, Number(expFund));
+  assert.deepEqual(st.rules, { tenMinutePct: 15, christmasFundPct: 5, dailyPct: 10, hourlyEnabled: false });
+  assert.equal(expPool, (await tokAcc(ata(cfg.prizeWallet))) - (await unpaid()) - expFund, 'pool excludes the fund');
   assert.equal(st.minPayoutRaw, (10n ** BigInt(info.decimals)).toString());
   const sums = (await q(
     `SELECT COALESCE(SUM(lamports) FILTER (WHERE status='paid'),0)::text paid,
@@ -382,9 +397,12 @@ const getJson = async (path) => (await fetch(API + path)).json();
   const vf = await getJson(`/api/verify?drawId=${A}`);
   assert.equal(vf.winners[0].prizeRaw, a.prize.toString());
   assert.equal(vf.poolRaw, a.pool.toString());
+  assert.equal(vf.christmasContribRaw, pctOf(a.pool, FUND).toString());
+  assert.deepEqual(vf.rules, { tenMinutePct: 15, christmasFundPct: 5, dailyPct: 10 });
   const wa = await getJson(`/api/wallet?address=${a.winner}`);
   const winA = wa.wins.find((w) => w.drawId === A);
   assert.equal(winA.prizeRaw, a.prize.toString());
+  log(`API state: christmasFundRaw=${st.christmasFundRaw} rules=${JSON.stringify(st.rules)}`);
   log(`API state: poolRaw=${st.poolRaw} reserveRaw=${st.reserveRaw} minPayoutRaw=${st.minPayoutRaw} totals.paidRaw=${st.totals.paidRaw} totals.owedRaw=${st.totals.owedRaw} lastDraw.prizeRaw=${st.lastDraw.prizeRaw} prizeError=${st.prizeError}`);
   log(`API winners: ${wl.items.length} items, prizeRaw matches DB; verify winners[0].prizeRaw=${vf.winners[0].prizeRaw} poolRaw=${vf.poolRaw}; wallet wins[].prizeRaw=${winA.prizeRaw}`);
 }

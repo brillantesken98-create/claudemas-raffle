@@ -5,7 +5,7 @@
 <meta property="og:title" content="CLAUDEMAS RAFFLE · Holder draws">
 <meta property="og:url" content="https://claudemasraffle.fun/">
 <meta property="og:type" content="website">
-<meta property="og:description" content="Play-money demo: automatic holder tickets every 10 minutes, hourly, daily and Christmas draws, and a list of every demo winner.">
+<meta property="og:description" content="Play-money demo: automatic holder tickets every 10 minutes, daily and Christmas draws, and a list of every demo winner.">
 <meta property="og:image" content="https://claudemasraffle.fun/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -511,6 +511,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 @media (max-width: 700px) { .navline { flex-wrap: wrap; row-gap: 6px; } .navline .brand { min-width: 0; } }
 /* No orphan separators when the footer wraps. */
 @media (max-width: 555px) { .footer-identity { flex-direction: column; gap: 0; } .footer-identity > span + span::before { content: none; } }
+.fund-line { margin-top: 2px; }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -644,7 +645,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     <header class="draw-summary">
       <div class="pool-main"><div class="heading-with-art"><svg class="spot-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg><h1 id="jackpot-title">Creator fee pool</h1></div><div class="jackpot"><span data-sol>—</span><span class="unit">SOL</span></div></div>
       <p class="schedule"><span class="clock" aria-hidden="true"></span><span>Next 10-minute draw</span><strong><time id="next-time">—</time> <span class="countdown" id="countdown" aria-hidden="true"></span></strong></p>
-      <p class="token-pool">Next winner gets <strong id="prize-now">—</strong> · 20% of the pool.</p>
+      <p class="token-pool">Next winner gets <strong id="prize-now">—</strong> · 15% of the pool.</p><p class="token-pool fund-line">Christmas fund <strong id="fund-now">—</strong> · grows 5% every draw.</p>
       <div class="summary-links"><button class="quiet-link" type="button" data-view="pool">Pool details</button><button class="quiet-link" type="button" id="schedule-open" aria-haspopup="dialog">Draw schedule</button></div>
     </header>
     <section class="play holder-card" aria-labelledby="holder-title">
@@ -667,11 +668,10 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     <div class="filter-row" role="group" aria-label="Show winners from">
       <button type="button" class="chip" data-tier="all" aria-pressed="true">All draws</button>
       <button type="button" class="chip" data-tier="tenMinute" aria-pressed="false">10-minute</button>
-      <button type="button" class="chip" data-tier="hourly" aria-pressed="false">Hourly</button>
       <button type="button" class="chip" data-tier="daily" aria-pressed="false">Daily</button>
       <button type="button" class="chip" data-tier="christmas" aria-pressed="false">Christmas</button>
     </div>
-    <label class="search-field tier-select"><span>Show winners from</span><select id="winner-tier"><option value="all">All draws</option><option value="tenMinute">10-minute</option><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="christmas">Christmas</option></select></label>
+    <label class="search-field tier-select"><span>Show winners from</span><select id="winner-tier"><option value="all">All draws</option><option value="tenMinute">10-minute</option><option value="daily">Daily</option><option value="christmas">Christmas</option></select></label>
     <label class="search-field"><span>Find a wallet</span><input type="search" id="winner-search" autocomplete="off" spellcheck="false" placeholder="Wallet name or ticket"></label>
   </div>
   <ol class="winner-list paged" id="winner-list"></ol>
@@ -761,7 +761,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     try { s = JSON.parse(raw); } catch { throw new Error('The saved holder demo could not be read.'); }
     const fields = ['now','wallAt','closesAt','pool','feesTotal','paid','myPaid','rounds','tickets','myIssued','wins'];
     if (!s || s.version !== 1 || !Array.isArray(s.draws) || !Array.isArray(s.fees) ||
-      !fields.every(k => Number.isSafeInteger(s[k]) && s[k]>=0) || s.pool+s.paid !== s.feesTotal) {
+      !fields.every(k => Number.isSafeInteger(s[k]) && s[k]>=0) || s.pool+s.paid+(s.fund||0) !== s.feesTotal) {
       throw new Error('The saved holder demo ledger is invalid.');
     }
     return s;
@@ -779,7 +779,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
   function milestones(at) {
     const local = new Date(at + PHT);
     if (local.getUTCMinutes() !== 0) return [];
-    const due = ['hourly'];
+    const due = [];
     if (local.getUTCHours() === 0) {
       due.push('daily');
       if (local.getUTCMonth() === 11 && local.getUTCDate() === 25) due.push('christmas');
@@ -796,8 +796,10 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
       return {tier,winnerId:ticket.walletId,winnerName:ticket.name,winnerTicketId:ticket.id,paidSol:null};
     });
     const opening = s.pool;
-    const award = Math.floor(opening / 5);
-    s.pool -= award;
+    const award = Math.floor(opening * 15 / 100);
+    const gift = Math.floor(opening * 5 / 100); // into the Christmas fund
+    s.fund = (s.fund || 0) + gift;
+    s.pool -= award + gift;
     s.paid += award;
     s.rounds++;
     s.tickets += tickets.length;
@@ -818,7 +820,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     return false;
   }
   function view(s) {
-    return {now:s.now,closesAt:s.closesAt,poolSol:sol(s.pool),nextPrizeSol:sol(Math.floor(s.pool/5)),
+    return {now:s.now,closesAt:s.closesAt,poolSol:sol(s.pool),nextPrizeSol:sol(Math.floor(s.pool*15/100)),fundSol:sol(s.fund||0),
       totalFeesSol:sol(s.feesTotal),totalPaidSol:sol(s.paid),balanceSol:sol(s.myPaid),myWallet:'you',
       holders:eligible.map(h=>({...h})),completed:s.rounds,totalTickets:s.tickets,myTicketsIssued:s.myIssued,myWins:s.wins,
       schedule:{tenMinute:s.closesAt,hourly:nextBoundary(s.now,HOUR,PHT),daily:nextBoundary(s.now,DAY,PHT),christmas:christmas(s.now)},
@@ -886,8 +888,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
   const dateTime = at => date.format(at) + ' · ' + hour.format(at) + ' PHT';
   const sol = amount => money.format(amount) + ' SOL';
   const tiers = [
-    {id:'tenMinute',name:'10-minute draw',rule:'One winner gets 20% of the pool.'},
-    {id:'hourly',name:'Hourly draw',rule:'Every hour on the hour.'},
+    {id:'tenMinute',name:'10-minute draw',rule:'One winner gets 15% of the pool.'},
     {id:'daily',name:'Daily draw',rule:'Every day at midnight.'},
     {id:'christmas',name:'Christmas draw',rule:'December 25 at midnight.'}
   ];
@@ -1152,6 +1153,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     pool.classList.toggle('small-amount',pool.textContent.length > 5);
     pool.title = sol(state.poolSol);
     setText($('prize-now'),sol(state.nextPrizeSol));
+    if ($('fund-now')) setText($('fund-now'),sol(state.fundSol));
     setText($('next-time'),hour.format(state.closesAt) + ' PHT');
     $('next-time').dateTime = new Date(state.closesAt).toISOString();
     const me = next.holders.find(holder => holder.id === state.myWallet);
@@ -1180,8 +1182,8 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     const body = $('dialog-body');
     const sections = [
       ['Automatic tickets','At each 10-minute cutoff, every sample wallet with a positive token balance gets one ticket. Token accounts belonging to the same wallet count together. Each ticket has an equal chance.'],
-      ['The prize pool','Every simulated creator fee goes into the shared pool. One 10-minute winner receives 20% of the pool, rounded down to the nearest lamport. The remaining balance carries forward.'],
-      ['Hourly, daily and Christmas draws','At the top of the hour, midnight and midnight on December 25 (Manila time), the demo picks a separate winner for each draw due. Each uses that cutoff’s ticket batch. Entry and prize rules for launch are pending. Only the 10-minute award is booked.'],
+      ['The prize pool','Every simulated creator fee goes into the shared pool. One 10-minute winner receives 15% of the pool, rounded down to the nearest lamport. 5% of the pool also goes into the Christmas fund at every draw; the whole fund goes to one winner on December 25. The remaining balance carries forward.'],
+      ['Daily and Christmas draws','At midnight and at midnight on December 25 (Manila time), the demo picks a separate winner for each draw due. Each uses that cutoff’s ticket batch. Entry and prize rules for launch are pending. Only the 10-minute award is booked.'],
       ['Demo records','The clock runs while this demo is open. You can advance to the next cutoff to try a draw. Winners lists every prize recipient from the latest 144 draws, and My tickets shows your own entries and all-time totals. All wallets, fees and awards shown here are simulated.']
     ];
     body.replaceChildren(...sections.flatMap(([title,copy]) => [el('h3',title),el('p',copy)]));
@@ -1688,12 +1690,12 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
       : 'Their prize share is not set yet, so these winners show “Prize to confirm”.';
     const asset = stateAsset(), unit = unitLabel(asset), minPay = big(s.minPayoutRaw);
     const poolCopy = asset.symbol === 'SOL'
-      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the lamport. The rest carries forward.'
-      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the smallest unit of ' + unit + '.' + (minPay !== null && asset.decimals !== null ? ' A prize smaller than ' + amountText(minPay,asset,true) + ' is not sent and stays in the pool.' : '') + ' The rest carries forward.';
+      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes recorded but not yet sent. One 10-minute winner gets 15% of the pool, rounded down to the lamport. 5% of the pool also goes into the Christmas fund at every draw; the whole fund goes to one winner on December 25. The rest carries forward.'
+      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes recorded but not yet sent. One 10-minute winner gets 15% of the pool, rounded down to the smallest unit of ' + unit + '. 5% of the pool also goes into the Christmas fund at every draw; the whole fund goes to one winner on December 25.' + (minPay !== null && asset.decimals !== null ? ' A prize smaller than ' + amountText(minPay,asset,true) + ' is not sent and stays in the pool.' : '') + ' The rest carries forward.';
     return [
       ['Automatic tickets','At each 10-minute cutoff (:00, :10, :20 and so on), every wallet holding at least ' + min + ' tokens gets one ticket. Token accounts owned by the same wallet count together. The prize wallet, listed project wallets and accounts owned by programs (such as the bonding curve and liquidity pools) are left out.'],
       ['The prize pool',poolCopy],
-      ['Hourly, daily and Christmas draws','At the top of each hour, at midnight and at midnight on December 25 (Manila time), a separate winner is picked for each draw due, from the same tickets as that cutoff. ' + tierCopy],
+      ['Daily and Christmas draws','At midnight (Manila time) a daily winner is picked from the same tickets as that cutoff and gets 10% of the pool left after that draw. At midnight on December 25 one winner gets the whole Christmas fund.'],
       ['Provably fair','The sorted ticket list is saved and hashed before the seed exists. The seed is the hash of the first Solana block after the snapshot. Each pick is sha256(blockhash:snapshotHash:drawId:tier) read as a number, modulo the ticket count. Press Verify on any winner to check it.'],
       ['Payouts',s.payoutsEnabled === true ? 'Prizes are sent from the prize wallet automatically, and each payout links to its transaction.' : 'Automatic payouts are not switched on yet. Winners are recorded as owed until they are.']
     ];
@@ -1811,12 +1813,15 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     hero.title = pool === null || asset.decimals === null ? '' : amountText(pool,asset,true);
     setText(document.querySelector('.jackpot .unit'),unitLabel(asset));
     // Honest hero line: a share below the minimum payout is not sent, and a paused state says why.
-    const share = pool === null ? null : pool / 5n, minPay = big(s.minPayoutRaw);
+    const tenPct = BigInt(Math.round((num(s.rules?.tenMinutePct) ?? 15) * 100));
+    const share = pool === null ? null : pool * tenPct / 10000n, minPay = big(s.minPayoutRaw);
+    const fundEl = $('fund-now');
+    if (fundEl) setText(fundEl,amountText(big(s.christmasFundRaw,s.christmasFundLamports ?? 0),asset));
     const line = document.querySelector('#room .token-pool');
     if (s.prizeError) setText(line,'Prizes are paused while the prize token is checked.');
     else if (share !== null && minPay !== null && share < minPay) setText(line,'The next prize is below the ' + amountText(minPay,asset) + ' minimum, so the pool carries forward.');
     else {
-      if (!$('prize-now')) line.replaceChildren('Next winner gets ',Object.assign(document.createElement('strong'),{id:'prize-now'}),' · 20% of the pool.');
+      if (!$('prize-now')) line.replaceChildren('Next winner gets ',Object.assign(document.createElement('strong'),{id:'prize-now'}),' · 15% of the pool.');
       setText($('prize-now'),amountText(share,asset) + (s.lowSol === true ? ' (payouts paused: the prize wallet needs SOL for fees)' : ''));
     }
     const next = num(s.nextDrawAt);
@@ -1875,8 +1880,8 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     set('lp-notice',paused);
     $('lp-notice').hidden = !paused;
     setText(document.querySelector('#pool .detail-head p'),isSol
-      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.'
-      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.');
+      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes not yet sent. Each 10-minute winner receives 15% of the available pool, and 5% goes into the Christmas fund. Anyone can audit deposits and payouts on the prize wallet.'
+      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes not yet sent. Each 10-minute winner receives 15% of the available pool, and 5% goes into the Christmas fund. Anyone can audit deposits and payouts on the prize wallet.');
     const money4 = (id,v) => { set(id,amountText(v,asset)); $(id).title = v === null || asset.decimals === null ? '' : amountText(v,asset,true); };
     money4('lp-pool',s.prizeError ? null : big(s.poolRaw,s.poolLamports));
     money4('lp-paid',big(t.paidRaw,t.paidLamports ?? 0));
@@ -1996,7 +2001,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     change.addEventListener('click',e => showDialog('wallet',e.currentTarget));
     document.querySelector('.holder-stub').after(form,change);
     $('winner-search').placeholder = 'Part of a wallet address';
-    scheduleNote = 'Times are shown in Manila time. Hourly, daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.';
+    scheduleNote = 'Times are shown in Manila time. Daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.';
     setText(document.querySelector('#winners .detail-head p'),'Every winner, newest first. Each draw picks one ticket from that cutoff’s holder snapshot, seeded by the first Solana block after it. Press Verify on any row to check the pick yourself.');
     $('pool-demo').hidden = true;
     const box = el('div',undefined,'paged');

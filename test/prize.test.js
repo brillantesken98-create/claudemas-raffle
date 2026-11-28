@@ -145,12 +145,13 @@ test('pool math in token mode: balance - reserve - unpaid - committed, BigInt, n
   assert.equal(reserve, 100_000_000_000n, 'token reserve in base units; POOL_RESERVE_SOL ignored');
   assert.equal(reserveFor(SOL_ASSET, cfg), 5_000_000_000n, 'POOL_RESERVE_SOL applies in SOL mode');
   const balance = 1_000_000_000_000_000n; // 1,000,000 ANT
-  const inflight = [{ draw_id: '1764324600000', pool: '500000000000000', tiers: ['tenMinute'] }];
-  const committed = committedAwards(inflight, cfg.shares);
-  assert.equal(committed, 100_000_000_000_000n, '20% of an in-flight 500k pool');
-  const pool = poolAfterDeductions({ balance, reserve, unpaid: 7n, committed });
-  assert.equal(pool, balance - 100_000_000_000n - 7n - 100_000_000_000_000n);
-  assert.equal(computePrizes(pool, ['tenMinute'], cfg.shares).tenMinute, (pool * 20n) / 100n);
+  const inflight = [{ draw_id: '1764324600000', pool: '500000000000000', tiers: ['tenMinute'], ten_minute_pct: '15', christmas_fund_pct: '5', daily_pct: '10' }];
+  const committed = committedAwards(inflight);
+  assert.equal(committed, 75_000_000_000_000n, '15% of an in-flight 500k pool');
+  const fund = 25_000_000_000_000n; // that draw's 5%, already in the Christmas fund
+  const pool = poolAfterDeductions({ balance, reserve, unpaid: 7n, committed, christmasFund: fund });
+  assert.equal(pool, balance - 100_000_000_000n - 7n - 75_000_000_000_000n - 25_000_000_000_000n);
+  assert.equal(computePrizes(pool, ['tenMinute'], cfg.rules).tenMinute, (pool * 15n) / 100n);
   assert.equal(poolAfterDeductions({ balance: 10n, reserve: 5n, unpaid: 6n, committed: 0n }), 0n);
   // above 2^53: no precision loss
   const big = 2n ** 60n + 3n;

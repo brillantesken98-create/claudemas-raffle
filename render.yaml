@@ -44,6 +44,20 @@ services:
         sync: false
       - key: PAYOUTS_ENABLED
         value: "false"
+      # Prize rules, in percent (0 to 100, up to 4 decimals; a bad value stops draws and /api/state shows prizeError).
+      # Every 10-minute draw: the winner gets TEN_MINUTE_SHARE_PCT of the pool and CHRISTMAS_FUND_PCT of the pool
+      # moves into the Christmas fund (a ledger: the funds stay in the prize wallet and are never part of the pool).
+      # 00:00 Manila: the daily winner gets DAILY_SHARE_PCT of what is left after those two.
+      # Dec 25, 00:00 Manila: the Christmas winner gets the whole fund, which then restarts at 0.
+      # TEN_MINUTE_SHARE_PCT plus CHRISTMAS_FUND_PCT must not be above 100. Each draw keeps the rules it ran with.
+      - key: TEN_MINUTE_SHARE_PCT
+        value: "15"
+      - key: CHRISTMAS_FUND_PCT
+        value: "5"
+      - key: DAILY_SHARE_PCT
+        value: "10"
+      # The hourly draw was removed. HOURLY_ENABLED=true would draw an hourly winner again, without a prize share.
+      # HOURLY_SHARE_PCT and CHRISTMAS_SHARE_PCT (old rules) are ignored: delete them from the dashboard if set.
       # The prize wallet's private key: the owner enters it in the dashboard; never commit or share it.
       - key: PRIZE_WALLET_SECRET
         sync: false

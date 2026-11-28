@@ -86,7 +86,11 @@ try {
     `pool=${st.poolLamports} reserve=${st.reserveLamports} totals=${JSON.stringify(st.totals)} last=${st.lastDraw?.drawId}`);
   check('state fields', st.network === 'localnet' && st.mint === cfg.mint && st.minTokens === 10 &&
     st.prizeWallet === cfg.prizeWallet && st.nextDrawAt % 600000 === 0 && st.nextDrawAt > st.serverTime &&
-    st.payoutsEnabled === true && st.tierShares.hourly === null && st.lastDraw.drawId === draw1.drawId &&
+    st.payoutsEnabled === true && st.tierShares.hourly === null && st.tierShares.daily === 10 && st.lastDraw.drawId === draw1.drawId &&
+    st.rules.tenMinutePct === 15 && st.rules.christmasFundPct === 5 && st.rules.dailyPct === 10 && st.rules.hourlyEnabled === false &&
+    typeof st.christmasFundRaw === 'string' && /^\d+$/.test(st.christmasFundRaw) && st.christmasFundLamports === Number(st.christmasFundRaw) &&
+    st.christmasFundLamports > 0 && st.nextDailyAt > st.serverTime && new Date(st.nextDailyAt).getUTCHours() === 16 &&
+    st.christmasAt > st.serverTime && new Date(st.christmasAt).toISOString().slice(5, 13) === '12-24T16' &&
     st.lastDraw.ticketCount === 5 && st.totals.draws >= 4 && st.totals.prizesPaid >= 4);
   r = await call('POST', '/api/state');
   check('state POST -> 405', r.status === 405);
@@ -126,6 +130,11 @@ try {
   check('verify 200 and independently reproducible', r.status === 200 && recomputed &&
     sha256Hex(v.tickets.join('\n')) === v.snapshotHash && v.seedSlot > v.snapshotSlot && v.method.includes('sha256'),
     `snapshotSlot=${v.snapshotSlot} seedSlot=${v.seedSlot} blockhash=${v.seedBlockhash}`);
+  check('verify shows the rules used and the Christmas contribution',
+    v.rules.tenMinutePct === 15 && v.rules.christmasFundPct === 5 && v.rules.dailyPct === 10 &&
+    v.christmasContribRaw === ((BigInt(v.poolRaw) * 5n) / 100n).toString() &&
+    v.winners.find((w) => w.tier === 'tenMinute').prizeRaw === ((BigInt(v.poolRaw) * 15n) / 100n).toString(),
+    `pool=${v.poolRaw} contrib=${v.christmasContribRaw} rules=${JSON.stringify(v.rules)}`);
   for (const bad of ['', 'drawId=abc', 'drawId=123', 'drawId=-600000']) {
     r = await call('GET', `/api/verify?${bad}`);
     check(`verify ${bad || '(none)'} -> 400`, r.status === 400);

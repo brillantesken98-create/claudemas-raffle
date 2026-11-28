@@ -1,7 +1,7 @@
 import { loadConfig } from '../lib/config.js';
 import { ensureSchema, num, q } from '../lib/db.js';
 import { METHOD } from '../lib/fair.js';
-import { assetFromDraw, rawStr } from '../lib/prize.js';
+import { assetFromDraw, rawStr, rulesFromDraw } from '../lib/prize.js';
 import { methodNotAllowed, query, send } from '../lib/http.js';
 
 export default async function handler(req, res) {
@@ -39,6 +39,11 @@ export default async function handler(req, res) {
       poolLamports: num(d.pool_lamports),
       poolRaw: rawStr(d.pool_lamports),
       prize: { symbol: asset.symbol, mint: asset.mint, decimals: asset.decimals },
+      // The percentages this draw was settled with (saved with its pool), what it moved into the Christmas
+      // fund, and on a Christmas draw what it paid out of the fund (null on every other draw).
+      rules: rulesFromDraw(d),
+      christmasContribRaw: rawStr(d.christmas_contrib ?? 0),
+      christmasAwardRaw: rawStr(d.christmas_award),
       winners: ws.map((w) => ({
         tier: w.tier,
         ticketIndex: num(w.ticket_index),

@@ -1,7 +1,8 @@
 import { DRAW_INTERVAL_MS } from '../lib/config.js';
 import { loadConfig } from '../lib/config.js';
 import { ensureSchema, num, q } from '../lib/db.js';
-import { computePool } from '../lib/draw.js';
+import { poolAndFund } from '../lib/draw.js';
+import { christmasAt, nextDailyAt } from '../lib/fair.js';
 import { methodNotAllowed, send } from '../lib/http.js';
 import { assetFromDraw, getPrizeAsset, minPayoutFor, prizeErrorText, rawStr, reserveFor, SOL_ASSET } from '../lib/prize.js';
 import { getSolBalance } from '../lib/solana.js';
@@ -9,15 +10,15 @@ import { getSolBalance } from '../lib/solana.js';
 const CACHE = 'public, max-age=0, s-maxage=10';
 let poolCache = { at: 0, key: '', value: null };
 
-/** Pool (base units of the prize asset) and, in token mode, the prize wallet's SOL for fees. */
+/** Pool and Christmas fund (base units of the prize asset) and, in token mode, the prize wallet's SOL for fees. */
 async function cachedPool(cfg, asset) {
   const key = `${cfg.rpcUrl}|${cfg.prizeWallet}|${cfg.schema}|${asset.mint ?? 'SOL'}`;
   if (poolCache.key === key && Date.now() - poolCache.at < 15_000) return poolCache.value;
-  const [pool, sol] = await Promise.all([
-    computePool(cfg, { asset }),
+  const [{ pool, fund }, sol] = await Promise.all([
+    poolAndFund(cfg, { asset }),
     asset.kind === 'token' && cfg.prizeWallet ? getSolBalance(cfg, cfg.prizeWallet) : null,
   ]);
-  const value = { pool, sol }; // BigInt base units
+  const value = { pool, fund, sol }; // BigInt base units
   poolCache = { at: Date.now(), key, value };
   return value;
 }
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
   } catch (e) {
     const out = { configured: false, serverTime: now };
     // a bad prize setting stops everything (fail closed); say which setting, never its value
+    // (a bad prize percentage is reported the same way)
     if (e?.code === 'prize_config') out.prizeError = prizeErrorText(e);
     return send(res, 200, out, CACHE);
   }
@@ -55,7 +57,16 @@ export default async function handler(req, res) {
     lastDraw: null,
     totals: { draws: 0, paidLamports: 0, paidRaw: '0', owedLamports: 0, owedRaw: '0', prizesPaid: 0 },
     payoutsEnabled: cfg.payoutsEnabled,
-    tierShares: { ...cfg.shares },
+    // Rules: each 10-minute winner gets tenMinutePct of the pool, christmasFundPct of the pool goes into the
+    // Christmas fund at every draw, the daily winner gets dailyPct of what is left after those two, and the
+    // Christmas winner gets the whole fund. The pool figures above never include the fund.
+    rules: { ...cfg.rules },
+    christmasFundLamports: null,
+    christmasFundRaw: null,
+    nextDailyAt: nextDailyAt(now),
+    christmasAt: christmasAt(now),
+    // Kept for older pages: the old per-tier shares. Only the daily share still exists.
+    tierShares: { hourly: null, daily: cfg.rules.dailyPct, christmas: null },
     serverTime: now,
   };
   if (cfg.prize.tokenMint) {
@@ -131,9 +142,11 @@ export default async function handler(req, res) {
   }
   try {
     if (asset) {
-      const { pool, sol } = await cachedPool(cfg, asset);
+      const { pool, fund, sol } = await cachedPool(cfg, asset);
       base.poolLamports = Number(pool);
       base.poolRaw = rawStr(pool);
+      base.christmasFundLamports = Number(fund);
+      base.christmasFundRaw = rawStr(fund);
       if (asset.kind === 'token' && sol !== null) {
         base.solFeeBalanceLamports = Number(sol);
         base.lowSol = sol < cfg.prize.solFeeReserveLamports;

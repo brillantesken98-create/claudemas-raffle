@@ -15,7 +15,8 @@ const FACTS = {
   drawCount: 24,
   totalPrizes: '1,250.50 ANT',
   biggestWin: { wallet: '7eZp…fhyz', prize: '300 ANT' },
-  rules: ['a draw runs every 10 minutes', 'each 10-minute winner gets 20% of the pool'],
+  rules: ['a draw runs every 10 minutes', 'each 10-minute winner gets 15% of the pool', '5% of the pool goes into the Christmas fund at every draw'],
+  christmasFundSoFar: '6.09878 ANT',
   url: URL,
 };
 const reasons = (text, facts = FACTS) => checkPost(text, facts).reasons.join(' | ');
@@ -68,9 +69,13 @@ test('guard: a number that is not in the facts fails', () => {
   assert.match(reasons('24 draws, 2 winners twice'), /number not in the facts: 2/);
 });
 
-test('guard: rule facts allow "10" and "20%", and a percent is not a plain number', () => {
-  assert.equal(reasons('A draw every 10 minutes, and 20% of the pool each time.'), '');
-  assert.match(reasons('20 lucky elves'), /number not in the facts: 20/);
+test('guard: rule facts allow "10", "15%" and "5%", and a percent is not a plain number', () => {
+  assert.equal(reasons('A draw every 10 minutes, and 15% of the pool each time.'), '');
+  assert.equal(reasons('And 5% of the pool goes into the Christmas fund at every draw.'), '');
+  assert.match(reasons('20% of the pool each time'), /number not in the facts: 20%/, 'the old rule is no longer a fact');
+  assert.match(reasons('15 lucky elves'), /number not in the facts: 15/);
+  assert.equal(reasons('The Christmas fund holds 6.09878 ANT so far.'), '', 'the fund total is an exact amount fact');
+  assert.match(reasons('The Christmas fund holds 7 ANT so far.'), /7/);
   assert.match(reasons('50% of the pool'), /number not in the facts: 50%/);
   assert.match(reasons('every 10 minutes', { topic: 'snow' }), /number not in the facts: 10/);
 });

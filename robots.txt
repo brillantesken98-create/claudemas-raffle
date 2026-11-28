@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://christmasraffle.fun/sitemap.xml
+Sitemap: https://claudemasraffle.fun/sitemap.xml

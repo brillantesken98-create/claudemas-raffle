@@ -3,8 +3,8 @@
     "api/draw.js": { "maxDuration": 300 }
   },
   "routes": [
-    { "src": "/(lib|node_modules)(/.*)?", "status": 404 },
-    { "src": "/(package\\.json|package-lock\\.json|vercel\\.json|\\.vercelignore)", "status": 404 },
+    { "src": "/(lib|node_modules)(/.*)?", "status": 404, "dest": "/__not_found__" },
+    { "src": "/(package\\.json|package-lock\\.json|vercel\\.json|\\.vercelignore)", "status": 404, "dest": "/__not_found__" },
     { "handle": "filesystem" }
   ]
 }

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",
+    "@solana/spl-token": "0.4.15",
     "@solana/web3.js": "1.99.0",
     "@upstash/qstash": "2.13.0",
     "bs58": "6.0.0"

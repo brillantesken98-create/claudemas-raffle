@@ -47,3 +47,25 @@ services:
       # The prize wallet's private key: the owner enters it in the dashboard; never commit or share it.
       - key: PRIZE_WALLET_SECRET
         sync: false
+      # Prize asset: when PRIZE_TOKEN_MINT is set, winners are paid in that SPL token instead of SOL.
+      # The prize wallet must also hold some SOL for fees and winners' token accounts (SOL_FEE_RESERVE_SOL is kept back).
+      - key: PRIZE_TOKEN_MINT
+        sync: false
+      # Only a plain token works as a prize: a Token-2022 mint with a TransferFeeConfig, TransferHook, NonTransferable,
+      # Pausable or ConfidentialTransferMint extension is refused (no draws, no payouts; /api/state shows prizeError).
+      # The pool is the balance of the prize wallet's associated token account for this mint, the account payouts
+      # are sent from. Tokens in any other account of that wallet are not counted.
+      - key: PRIZE_TOKEN_SYMBOL
+        value: ANT
+      - key: SOL_FEE_RESERVE_SOL
+        value: "0.05"
+      # Smallest prize that is sent, in whole tokens. Default when unset: 1 token. A smaller award is recorded with
+      # status "none", nothing is sent and the tokens stay in the pool for later draws. Raise it if 1 token is worth
+      # less than the SOL it costs to open a winner's token account (about 0.002 SOL, paid by the prize wallet).
+      - key: PRIZE_TOKEN_MIN
+        value: "1"
+      # Optional: tokens always kept back from the pool, in whole tokens (default 0).
+      - key: PRIZE_TOKEN_RESERVE
+        value: "0"
+      # PRIZE_TOKEN_MIN, PRIZE_TOKEN_RESERVE and SOL_FEE_RESERVE_SOL only apply while PRIZE_TOKEN_MINT is set;
+      # with it unset prizes are SOL and these three are ignored.

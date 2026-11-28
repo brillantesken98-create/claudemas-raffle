@@ -24,6 +24,7 @@ assert.equal(cfg.network, 'localnet', 'refusing: SOLANA_NETWORK must be localnet
 assert.match(cfg.rpcUrl, /^http:\/\/(127\.0\.0\.1|localhost):\d+/, 'refusing: RPC must be local');
 assert.match(cfg.schema, /^raffle_test/, 'refusing: DB_SCHEMA must start with raffle_test');
 assert.ok(cfg.payoutsEnabled, 'PAYOUTS_ENABLED=true and PRIZE_WALLET_SECRET required');
+assert.equal(cfg.prize.tokenMint, null, 'SOL-mode test: unset PRIZE_TOKEN_MINT (token mode: test/localnet-token-e2e.mjs)');
 
 const conn = connection(cfg);
 const pub = (n) =>

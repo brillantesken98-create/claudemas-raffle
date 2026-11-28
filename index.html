@@ -323,6 +323,14 @@ dialog::backdrop { background:rgb(64 43 50 / .42); }
 
 .footer-identity{display:grid;gap:2px;line-height:1.25}.site-address{font-size:.8rem}
 /* Live mode (only used when /api/state reports configured:true) */
+.live-notice { margin:0 0 6px; padding:12px 16px; border-radius:14px; background:var(--cream); color:var(--ink); font-size:.92rem; line-height:1.45; outline:1.5px dashed #d9aaa9; outline-offset:-4px; }
+.live-notice[hidden] { display:none; }
+#live-pool .ledger-row>span { min-width:0; }
+#live-pool .ledger-row>strong { flex:0 0 auto; max-width:64%; white-space:normal; font-variant-numeric:tabular-nums; }
+/* Long token amounts: the wallet name stays on one line and the amount wraps before its unit instead. */
+html[data-mode=live] .winner-row { grid-template-columns:minmax(min-content,1fr) auto; }
+html[data-mode=live] .winner-who strong { white-space:nowrap; }
+html[data-mode=live] .winner-prize { white-space:normal; }
 .winner-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:0 16px; margin:2px 0 -6px; }
 .winner-actions .quiet-link,.dialog-actions .quiet-link,.live-change { min-height:44px; }
 .payout-badge { position:relative; display:inline-flex; align-items:center; gap:4px; min-height:28px; padding:2px 10px; border-radius:999px; background:#f3efe6; color:#5f4a3c; font-size:.81rem; font-weight:700; white-space:nowrap; text-decoration:none; }
@@ -1187,7 +1195,6 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
   const WALLET_KEY = 'claudemas:wallet';
   const L_SLOT = 600000, L_HOUR = 6 * L_SLOT, L_DAY = 24 * L_HOUR, L_PHT = 8 * L_HOUR;
   const BASE58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
-  const liveMoney = new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
   const tokenAmount = new Intl.NumberFormat('en-US',{maximumFractionDigits:6});
   const count = new Intl.NumberFormat('en-US');
   const payoutLabels = {paid:'Paid',owed:'Owed',sending:'Sending',failed:'Failed · will retry',none:'No payout'};
@@ -1197,14 +1204,61 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
   const num = v => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) ? n : null; };
   const short = a => typeof a === 'string' ? (a.length > 12 ? a.slice(0,4) + '…' + a.slice(-4) : a) : '—';
   const plural = (n,one,many) => count.format(n) + ' ' + (n === 1 ? one : many);
-  function solText(l) {
-    const n = num(l);
-    if (n === null) return '—';
-    const v = n / 1e9;
-    if (v > 0 && v < 0.0001) return '<0.0001 SOL';
-    return liveMoney.format(v) + ' SOL';
+  // Prize asset: SOL, or the SPL token /api/state names in prize {symbol, decimals, mint}. Rows carry their own
+  // prizeSymbol/prizeDecimals. Amounts come as exact base-unit strings (*Raw) and are formatted with BigInt.
+  const SOL_ASSET = {symbol:'SOL',decimals:9,mint:null};
+  const cleanSymbol = v => typeof v === 'string' ? v.replace(/^\$+/,'').replace(/[^0-9A-Za-z._-]/g,'').slice(0,12) : '';
+  const cleanDecimals = v => { const n = num(v); return Number.isInteger(n) && n >= 0 && n <= 30 ? n : null; };
+  function stateAsset() {
+    const p = live.s?.prize;
+    if (!p || typeof p !== 'object') return SOL_ASSET;
+    const symbol = cleanSymbol(p.symbol) || (p.mint ? 'TOKEN' : 'SOL');
+    // While the mint cannot be read (prizeError) its decimals are missing: the last draw in the same token still knows them.
+    const last = live.s.lastDraw && cleanSymbol(live.s.lastDraw.prizeSymbol) === symbol ? cleanDecimals(live.s.lastDraw.prizeDecimals) : null;
+    return {symbol, decimals:cleanDecimals(p.decimals) ?? last ?? (symbol === 'SOL' && !p.mint ? 9 : null), mint:isAddr(p.mint) ? p.mint : null};
   }
-  const preciseSol = l => { const n = num(l); return n === null ? '' : money.format(n / 1e9) + ' SOL'; };
+  function assetOf(o) {
+    const base = stateAsset();
+    const symbol = o && typeof o === 'object' ? cleanSymbol(o.prizeSymbol) : '';
+    if (!symbol) return base;
+    let decimals = cleanDecimals(o.prizeDecimals);
+    if (decimals === null && symbol === base.symbol) decimals = base.decimals;
+    return {symbol, decimals, mint:null};
+  }
+  const unitLabel = a => a.symbol === 'SOL' ? 'SOL' : '$' + a.symbol;
+  // Exact base units: the *Raw string when the API sends one, else an integer that is still exact as a number.
+  function big(raw,fallback) {
+    if (typeof raw === 'string' && /^\d{1,60}$/.test(raw)) return BigInt(raw);
+    const n = raw === null || raw === undefined ? num(fallback) : null;
+    return Number.isSafeInteger(n) && n >= 0 ? BigInt(n) : null;
+  }
+  // Digits of v / 10^decimals with thousands separators, cut (never rounded up) after maxFrac places, zeros trimmed.
+  function units(v,decimals,maxFrac) {
+    const digits = v.toString().padStart(decimals + 1,'0');
+    const whole = digits.slice(0,digits.length - decimals).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    const frac = digits.slice(digits.length - decimals).slice(0,maxFrac).replace(/0+$/,'');
+    return frac ? whole + '.' + frac : whole;
+  }
+  function amountText(v,a,precise) {
+    if (v === null || a.decimals === null) return '—';
+    if (precise) return units(v,a.decimals,a.decimals) + ' ' + unitLabel(a);
+    const text = units(v,a.decimals,4);
+    return (v > 0n && text === '0' ? '<0.0001' : text) + ' ' + unitLabel(a);
+  }
+  // Pool headline: full figure below a million, then an exact-cut short form (the full figure is in the title and the Pool view).
+  function heroAmount(v,a) {
+    if (v === null || a.decimals === null) return '—';
+    const whole = v / 10n ** BigInt(a.decimals);
+    for (const [suffix,power] of [['T',12],['B',9],['M',6]]) {
+      if (whole < 10n ** BigInt(power)) continue;
+      const exact = v % 10n ** BigInt(a.decimals + power - 2) === 0n;
+      return (exact ? '' : '≈') + units(v,a.decimals + power,2) + suffix;
+    }
+    const text = units(v,a.decimals,4);
+    return v > 0n && text === '0' ? '<0.0001' : text;
+  }
+  const prizeOf = r => big(r?.prizeRaw,r?.prizeLamports);
+  const prizeText = (r,precise) => amountText(prizeOf(r),assetOf(r),precise);
   function liveNow() { return Date.now() + live.offset; }
   function boundary(now,length) { return (Math.floor((now + L_PHT) / length) + 1) * length - L_PHT; }
   function nextChristmas(now) {
@@ -1274,9 +1328,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     const tag = el('span',tierName(r.tier),'tier-tag');
     if (r.tier in tierOrder) tag.dataset.tier = r.tier;
     who.append(name,tag);
-    const p = num(r.prizeLamports);
-    const prize = el('span',p === null ? 'Prize to confirm' : solText(p),'winner-prize' + (p === null ? ' pending' : ''));
-    if (p !== null) prize.title = preciseSol(p);
+    const p = prizeOf(r);
+    const prize = el('span',p === null ? 'Prize to confirm' : prizeText(r),'winner-prize' + (p === null ? ' pending' : ''));
+    if (p !== null && assetOf(r).decimals !== null) prize.title = prizeText(r,true);
     const meta = el('p',undefined,'winner-meta');
     const at = num(r.at) ?? num(r.drawId);
     if (at !== null) {
@@ -1376,8 +1430,9 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
   function renderWinnersLive() {
     const L = live.list;
     const t = live.s?.totals || {};
-    const summary = [['Prizes paid',count.format(num(t.prizesPaid) ?? 0)],['Paid out',solText(t.paidLamports ?? 0)]];
-    $('winner-summary').replaceChildren(...summary.map(([label,value]) => { const box = el('div'); box.append(el('span',label),el('strong',value)); return box; }));
+    const paidTotal = big(t.paidRaw,t.paidLamports ?? 0), unit = unitLabel(stateAsset());
+    const summary = [['Prizes paid in ' + unit,count.format(num(t.prizesPaid) ?? 0)],['Paid out in ' + unit,amountText(paidTotal,stateAsset()),amountText(paidTotal,stateAsset(),true)]];
+    $('winner-summary').replaceChildren(...summary.map(([label,value,exact]) => { const box = el('div'); const strong = el('strong',value); if (exact) strong.title = exact; box.append(el('span',label),strong); return box; }));
     const filtering = !!L.q || L.tier !== 'all';
     let empty = firstDrawText();
     if (filtering) empty = L.q ? 'No winners match “' + L.q + '”.' : 'No ' + ({tenMinute:'10-minute',hourly:'hourly',daily:'daily',christmas:'Christmas'}[L.tier] || '') + ' winners yet.';
@@ -1545,9 +1600,13 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     const tierCopy = named.length
       ? 'Prize shares, taken from the pool left after the 10-minute prize: ' + named.map(([k,n]) => n + ' ' + num(shares[k]) + '%').join(', ') + '. A draw without a share shows “Prize to confirm”.'
       : 'Their prize share is not set yet, so these winners show “Prize to confirm”.';
+    const asset = stateAsset(), unit = unitLabel(asset), minPay = big(s.minPayoutRaw);
+    const poolCopy = asset.symbol === 'SOL'
+      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the lamport. The rest carries forward.'
+      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the smallest unit of ' + unit + '.' + (minPay !== null && asset.decimals !== null ? ' A prize smaller than ' + amountText(minPay,asset,true) + ' is not sent and stays in the pool.' : '') + ' The rest carries forward.';
     return [
       ['Automatic tickets','At each 10-minute cutoff (:00, :10, :20 and so on), every wallet holding at least ' + min + ' tokens gets one ticket. Token accounts owned by the same wallet count together. The prize wallet, listed project wallets and accounts owned by programs (such as the bonding curve and liquidity pools) are left out.'],
-      ['The prize pool','The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes recorded but not yet sent. One 10-minute winner gets 20% of the pool, rounded down to the lamport. The rest carries forward.'],
+      ['The prize pool',poolCopy],
       ['Hourly, daily and Christmas draws','At the top of each hour, at midnight and at midnight on December 25 (Manila time), a separate winner is picked for each draw due, from the same tickets as that cutoff. ' + tierCopy],
       ['Provably fair','The sorted ticket list is saved and hashed before the seed exists. The seed is the hash of the first Solana block after the snapshot. Each pick is sha256(blockhash:snapshotHash:drawId:tier) read as a number, modulo the ticket count. Press Verify on any winner to check it.'],
       ['Payouts',s.payoutsEnabled === true ? 'Prizes are sent from the prize wallet automatically, and each payout links to its transaction.' : 'Automatic payouts are not switched on yet. Winners are recorded as owed until they are.']
@@ -1602,12 +1661,15 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     if (commitSlot !== null) nodes.push(proof('Commit slot (chain tip after snapshot)',count.format(commitSlot),null));
     nodes.push(proof('Seed block slot',seedSlot === null ? 'Not chosen yet' : count.format(seedSlot),seedSlot === null ? null : explorer('block',seedSlot)));
     nodes.push(proof('Seed blockhash',isHash(d.seedBlockhash) ? d.seedBlockhash : '—'));
+    const drawAsset = {prizeSymbol:d.prize?.symbol,prizeDecimals:d.prize?.decimals};
+    const drawPool = big(d.poolRaw,d.poolLamports);
+    if (drawPool !== null && assetOf(drawAsset).decimals !== null) nodes.push(proof('Pool at this draw',amountText(drawPool,assetOf(drawAsset),true)));
     const winners = Array.isArray(d.winners) ? d.winners.filter(validItem) : [];
     for (const w of winners) {
-      const p = num(w.prizeLamports);
+      const p = prizeOf(w);
       const idx = num(w.ticketIndex);
       const item = proof(tierName(w.tier) + ' · winning index ' + (idx === null ? '—' : count.format(idx)),typeof w.winner === 'string' ? w.winner : '—');
-      item.append(el('span',p === null ? 'Prize to confirm' : 'Prize ' + solText(p),'micro'));
+      item.append(el('span',p === null ? 'Prize to confirm' : 'Prize ' + amountText(p,assetOf(cleanSymbol(w.prizeSymbol) ? w : drawAsset),true),'micro'));
       nodes.push(item);
     }
     if (!winners.length) nodes.push(note('No eligible tickets at this cutoff, so there was no winner. The pool carried forward.'));
@@ -1652,14 +1714,22 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 
   function renderState() {
     const s = live.s;
-    const pool = num(s.poolLamports) ?? 0;
-    const poolSol = pool / 1e9;
+    const asset = stateAsset();
+    const pool = s.prizeError ? null : big(s.poolRaw,s.poolLamports);
     const hero = document.querySelector('[data-sol]');
-    const text = poolSol > 0 && poolSol < 0.0001 ? '<0.0001' : heroMoney.format(poolSol);
-    setText(hero,text);
+    setText(hero,heroAmount(pool,asset));
     hero.classList.toggle('small-amount',hero.textContent.length > 5);
-    hero.title = preciseSol(pool);
-    setText($('prize-now'),solText(Math.floor(pool / 5)));
+    hero.title = pool === null || asset.decimals === null ? '' : amountText(pool,asset,true);
+    setText(document.querySelector('.jackpot .unit'),unitLabel(asset));
+    // Honest hero line: a share below the minimum payout is not sent, and a paused state says why.
+    const share = pool === null ? null : pool / 5n, minPay = big(s.minPayoutRaw);
+    const line = document.querySelector('#room .token-pool');
+    if (s.prizeError) setText(line,'Prizes are paused while the prize token is checked.');
+    else if (share !== null && minPay !== null && share < minPay) setText(line,'The next prize is below the ' + amountText(minPay,asset) + ' minimum, so the pool carries forward.');
+    else {
+      if (!$('prize-now')) line.replaceChildren('Next winner gets ',Object.assign(document.createElement('strong'),{id:'prize-now'}),' · 20% of the pool.');
+      setText($('prize-now'),amountText(share,asset) + (s.lowSol === true ? ' (payouts paused: the prize wallet needs SOL for fees)' : ''));
+    }
     const next = num(s.nextDrawAt);
     setText($('next-time'),next === null ? '—' : hour.format(next) + ' PHT');
     if (next !== null) $('next-time').dateTime = new Date(next).toISOString();
@@ -1676,7 +1746,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
       $('latest-winner').title = String(last.winner);
       const tc = num(last.ticketCount);
       const status = payoutLabels[last.status] ? ' · ' + payoutLabels[last.status] : '';
-      setText($('latest-detail'),solText(last.prizeLamports) + status + (tc === null ? '' : ' · ' + plural(tc,'ticket','tickets') + ' in the draw'));
+      setText($('latest-detail'),prizeText(last) + status + (tc === null ? '' : ' · ' + plural(tc,'ticket','tickets') + ' in the draw'));
     }
     calendarLive();
     poolLive();
@@ -1711,13 +1781,30 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     const s = live.s;
     const t = s.totals || {};
     const set = (id,value) => setText($(id),value);
-    set('lp-pool',solText(s.poolLamports));
-    set('lp-paid',solText(t.paidLamports ?? 0));
+    const asset = stateAsset(), unit = unitLabel(asset), isSol = asset.symbol === 'SOL';
+    const paused = s.prizeError ? 'Prizes are paused while the prize token is checked.'
+      : s.lowSol === true ? 'Prize payouts are paused until the prize wallet gets a little SOL for network fees.' : '';
+    set('lp-notice',paused);
+    $('lp-notice').hidden = !paused;
+    setText(document.querySelector('#pool .detail-head p'),isSol
+      ? 'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.'
+      : 'Prizes are paid in ' + unit + '. The pool is the prize wallet’s ' + unit + ' balance, minus any reserve and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.');
+    const money4 = (id,v) => { set(id,amountText(v,asset)); $(id).title = v === null || asset.decimals === null ? '' : amountText(v,asset,true); };
+    money4('lp-pool',s.prizeError ? null : big(s.poolRaw,s.poolLamports));
+    money4('lp-paid',big(t.paidRaw,t.paidLamports ?? 0));
     set('lp-prizes',count.format(num(t.prizesPaid) ?? 0));
-    set('lp-owed',solText(t.owedLamports ?? 0));
-    set('lp-reserve',solText(s.reserveLamports));
+    money4('lp-owed',big(t.owedRaw,t.owedLamports ?? 0));
+    set('lp-reserve-label',isSol ? 'Reserve kept for network fees' : 'Reserve kept out of the pool');
+    money4('lp-reserve',big(s.reserveRaw,s.reserveLamports));
     set('lp-min',tokenAmount.format(num(s.minTokens) ?? 1) + ' tokens');
-    set('lp-payouts',s.payoutsEnabled === true ? 'Sent automatically' : 'Recorded as owed for now');
+    set('lp-payouts',s.prizeError ? 'Paused' : s.lowSol === true ? 'Paused · needs SOL for fees' : s.payoutsEnabled === true ? 'Sent automatically' : 'Recorded as owed for now');
+    const prizeRow = $('lp-prize');
+    prizeRow.parentNode.hidden = isSol;
+    const pkey = unit + '|' + String(asset.mint) + '|' + s.network;
+    if (!isSol && prizeRow.dataset.key !== pkey) {
+      prizeRow.dataset.key = pkey;
+      prizeRow.replaceChildren(asset.mint ? extLink(unit + ' · ' + short(asset.mint),explorer('account',asset.mint),undefined,' · prize token mint ' + asset.mint + ' on the explorer') : document.createTextNode(unit));
+    }
     const wallet = $('lp-wallet');
     const key = String(s.prizeWallet) + '|' + s.network;
     if (wallet.dataset.key !== key) {
@@ -1818,12 +1905,16 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     $('winner-search').placeholder = 'Part of a wallet address';
     setText(document.querySelector('.tier-note'),'Times are shown in Manila time. Hourly, daily and Christmas winners use the same tickets as that cutoff’s 10-minute draw, each with its own pick.');
     setText(document.querySelector('#winners .detail-head p'),'Every winner, newest first. Each draw picks one ticket from that cutoff’s holder snapshot, seeded by the first Solana block after it. Press Verify on any row to check the pick yourself.');
-    setText(document.querySelector('#pool .detail-head p'),'The pool is the prize wallet’s SOL balance, minus a small reserve for network fees and any prizes not yet sent. Each 10-minute winner receives 20% of the available pool. Anyone can audit deposits and payouts on the prize wallet.');
     for (const old of document.querySelectorAll('#pool > .ledger-row, #pool > details')) old.hidden = true;
     const box = el('div');
     box.id = 'live-pool';
-    const rows = [['Available pool','lp-pool'],['Total paid out','lp-paid'],['Prizes paid','lp-prizes'],['Owed to winners (recorded, not yet sent)','lp-owed'],['Reserve kept for network fees','lp-reserve'],['Prize wallet','lp-wallet'],['Token mint','lp-mint'],['Minimum to enter','lp-min'],['Payouts','lp-payouts']];
-    for (const [label,id] of rows) { const r = row(label,'—'); r.lastChild.id = id; box.append(r); }
+    const rows = [['Available pool','lp-pool'],['Total paid out','lp-paid'],['Prizes paid','lp-prizes'],['Owed to winners (recorded, not yet sent)','lp-owed'],['Reserve kept for network fees','lp-reserve'],['Prize token','lp-prize'],['Prize wallet','lp-wallet'],['Token mint','lp-mint'],['Minimum to enter','lp-min'],['Payouts','lp-payouts']];
+    const notice = el('p','','live-notice');
+    notice.id = 'lp-notice';
+    notice.setAttribute('role','status');
+    notice.hidden = true;
+    box.append(notice);
+    for (const [label,id] of rows) { const r = row(label,'—'); r.lastChild.id = id; if (id === 'lp-reserve') r.firstChild.id = 'lp-reserve-label'; box.append(r); }
     box.append(el('p','Left out of every draw: the prize wallet itself, listed project wallets, and accounts owned by programs rather than people (such as the bonding curve and liquidity pools). Token accounts owned by one wallet count as one ticket.','micro tier-note'));
     document.querySelector('#pool .detail-head').after(box);
     applyState(s);
@@ -2022,7 +2113,7 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
     function perform(r, announce, replay) {
       const prize = p => !p || p === '—' ? 'Prize to confirm' : p;
       const head = r.none ? 'No tickets this round, so the pool carries forward.'
-        : r.unpaid ? r.who + ' wins! ' + payoutLabels.none + ' this round (below the 0.001 SOL minimum)'
+        : r.unpaid ? r.who + ' wins! ' + payoutLabels.none + ' this round' + (r.min ? ' (below the ' + r.min + ' minimum)' : '')
         : r.who + ' wins ' + prize(r.prize) + '!';
       const lines = r.none ? [head] : [head, ...r.extras.map(e => TIER[e.tier] + ': ' + e.who + ' · ' + prize(e.prize)), ...(r.note ? [r.note] : [])];
       const told = r.none ? 'Santa Claude’s draw had no tickets. The pool carries forward.'
@@ -2116,10 +2207,12 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
         if (!lastDraw || typeof lastDraw !== 'object') return;
         if (!lastDraw.winner) { perform({none:true}, true); return; }
         const who = w => live.wallet && w === live.wallet ? 'Your wallet' : short(w), id = String(lastDraw.drawId);
-        const paid = num(lastDraw.prizeLamports), at = Number(lastDraw.drawId);
+        const paid = prizeOf(lastDraw), at = Number(lastDraw.drawId);
+        const drawn = assetOf(lastDraw);
+        const min = drawn.symbol === stateAsset().symbol && drawn.decimals !== null ? big(live.s?.minPayoutRaw) ?? (drawn.symbol === 'SOL' ? 1000000n : null) : null;
         const hourly = !found && Number.isFinite(at) && new Date(at).getUTCMinutes() === 0;
-        perform({who:who(lastDraw.winner), prize:solText(lastDraw.prizeLamports), unpaid:lastDraw.status === 'none' || !paid,
-          extras:found ? rows.filter(r => String(r.drawId) === id && r.tier in TIER && r.winner).map(r => ({tier:r.tier, who:who(r.winner), prize:num(r.prizeLamports) === null ? '' : solText(r.prizeLamports)})) : [],
+        perform({who:who(lastDraw.winner), prize:prizeText(lastDraw), unpaid:lastDraw.status === 'none' || !paid, min:min === null ? '' : amountText(min,drawn,true),
+          extras:found ? rows.filter(r => String(r.drawId) === id && r.tier in TIER && r.winner).map(r => ({tier:r.tier, who:who(r.winner), prize:prizeOf(r) === null ? '' : prizeText(r)})) : [],
           note:hourly ? 'Hourly pick: see Recent winners' : ''}, true);
       })
     };

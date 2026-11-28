@@ -1,6 +1,7 @@
 import { loadConfig } from '../lib/config.js';
 import { ensureSchema, num, q } from '../lib/db.js';
 import { METHOD } from '../lib/fair.js';
+import { assetFromDraw, rawStr } from '../lib/prize.js';
 import { methodNotAllowed, query, send } from '../lib/http.js';
 
 export default async function handler(req, res) {
@@ -23,6 +24,7 @@ export default async function handler(req, res) {
       [raw],
       cfg,
     );
+    const asset = assetFromDraw(d);
     return send(res, 200, {
       drawId: num(d.draw_id),
       network: d.network,
@@ -34,11 +36,17 @@ export default async function handler(req, res) {
       commitSlot: num(d.commit_slot),
       seedSlot: num(d.seed_slot),
       seedBlockhash: d.seed_blockhash,
+      poolLamports: num(d.pool_lamports),
+      poolRaw: rawStr(d.pool_lamports),
+      prize: { symbol: asset.symbol, mint: asset.mint, decimals: asset.decimals },
       winners: ws.map((w) => ({
         tier: w.tier,
         ticketIndex: num(w.ticket_index),
         winner: w.winner,
         prizeLamports: num(w.prize_lamports),
+        prizeRaw: rawStr(w.prize_lamports),
+        prizeSymbol: asset.symbol,
+        prizeDecimals: asset.decimals,
       })),
       method: METHOD,
     });

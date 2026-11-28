@@ -3,14 +3,21 @@ import { loadConfig } from '../lib/config.js';
 import { ensureSchema, num, q } from '../lib/db.js';
 import { computePool } from '../lib/draw.js';
 import { methodNotAllowed, send } from '../lib/http.js';
+import { assetFromDraw, getPrizeAsset, minPayoutFor, prizeErrorText, rawStr, reserveFor, SOL_ASSET } from '../lib/prize.js';
+import { getSolBalance } from '../lib/solana.js';
 
 const CACHE = 'public, max-age=0, s-maxage=10';
 let poolCache = { at: 0, key: '', value: null };
 
-async function cachedPool(cfg) {
-  const key = `${cfg.rpcUrl}|${cfg.prizeWallet}|${cfg.schema}`;
+/** Pool (base units of the prize asset) and, in token mode, the prize wallet's SOL for fees. */
+async function cachedPool(cfg, asset) {
+  const key = `${cfg.rpcUrl}|${cfg.prizeWallet}|${cfg.schema}|${asset.mint ?? 'SOL'}`;
   if (poolCache.key === key && Date.now() - poolCache.at < 15_000) return poolCache.value;
-  const value = Number(await computePool(cfg));
+  const [pool, sol] = await Promise.all([
+    computePool(cfg, { asset }),
+    asset.kind === 'token' && cfg.prizeWallet ? getSolBalance(cfg, cfg.prizeWallet) : null,
+  ]);
+  const value = { pool, sol }; // BigInt base units
   poolCache = { at: Date.now(), key, value };
   return value;
 }
@@ -21,8 +28,11 @@ export default async function handler(req, res) {
   let cfg;
   try {
     cfg = loadConfig();
-  } catch {
-    return send(res, 200, { configured: false, serverTime: now }, CACHE);
+  } catch (e) {
+    const out = { configured: false, serverTime: now };
+    // a bad prize setting stops everything (fail closed); say which setting, never its value
+    if (e?.code === 'prize_config') out.prizeError = prizeErrorText(e);
+    return send(res, 200, out, CACHE);
   }
   const base = {
     configured: false,
@@ -30,21 +40,50 @@ export default async function handler(req, res) {
     mint: cfg.mint,
     minTokens: Number(cfg.minTokens),
     prizeWallet: cfg.prizeWallet,
+    prize: cfg.prize.tokenMint
+      ? { symbol: cfg.prize.symbol, mint: cfg.prize.tokenMint, decimals: null, program: null }
+      : { symbol: SOL_ASSET.symbol, mint: null, decimals: SOL_ASSET.decimals, program: null },
+    // Amounts are base units of prize.symbol. *Lamports are numbers (may round above 2^53 for a token);
+    // the *Raw twins are the same amounts as exact decimal strings.
     poolLamports: null,
-    reserveLamports: Number(cfg.reserveLamports),
+    poolRaw: null,
+    reserveLamports: cfg.prize.tokenMint ? null : Number(cfg.reserveLamports),
+    reserveRaw: cfg.prize.tokenMint ? null : rawStr(cfg.reserveLamports),
+    minPayoutRaw: null, // awards below this are not sent (status 'none') and stay in the pool
+    prizeError: null, // set when the prize token cannot be used: no pool figure, no draws, no payouts
     nextDrawAt: Math.floor(now / DRAW_INTERVAL_MS) * DRAW_INTERVAL_MS + DRAW_INTERVAL_MS,
     lastDraw: null,
-    totals: { draws: 0, paidLamports: 0, owedLamports: 0, prizesPaid: 0 },
+    totals: { draws: 0, paidLamports: 0, paidRaw: '0', owedLamports: 0, owedRaw: '0', prizesPaid: 0 },
     payoutsEnabled: cfg.payoutsEnabled,
     tierShares: { ...cfg.shares },
     serverTime: now,
   };
+  if (cfg.prize.tokenMint) {
+    base.solFeeBalanceLamports = null;
+    base.lowSol = null;
+    base.solFeeReserveLamports = Number(cfg.prize.solFeeReserveLamports);
+  }
   if (!cfg.mint) return send(res, 200, base, CACHE);
+  let asset = SOL_ASSET;
+  try {
+    asset = await getPrizeAsset(cfg);
+    base.prize = { symbol: asset.symbol, mint: asset.mint, decimals: asset.decimals, program: asset.program };
+    const reserve = reserveFor(asset, cfg);
+    base.reserveLamports = Number(reserve);
+    base.reserveRaw = rawStr(reserve);
+    base.minPayoutRaw = rawStr(minPayoutFor(asset, cfg));
+  } catch (e) {
+    asset = null; // mint unreadable or unsupported: no pool figure rather than a SOL figure under a token label
+    base.prizeError = prizeErrorText(e);
+    console.error('[state] prize mint error:', String(e?.message || e).slice(0, 200));
+  }
+  const assetMint = cfg.prize.tokenMint ?? null;
   try {
     await ensureSchema(cfg);
     const [last, totals, paid] = await Promise.all([
       q(
-        `SELECT d.draw_id, d.ticket_count, w.winner, w.prize_lamports, p.status, p.signature
+        `SELECT d.draw_id, d.ticket_count, d.prize_mint, d.prize_symbol, d.prize_decimals,
+                w.winner, w.prize_lamports, p.status, p.signature
            FROM $S.draws d
            LEFT JOIN $S.winners w ON w.draw_id = d.draw_id AND w.tier = 'tenMinute'
            LEFT JOIN $S.payouts p ON p.draw_id = d.draw_id AND p.tier = 'tenMinute'
@@ -57,18 +96,22 @@ export default async function handler(req, res) {
         `SELECT COALESCE(SUM(lamports) FILTER (WHERE status = 'paid'), 0)::text AS paid,
                 COALESCE(SUM(lamports) FILTER (WHERE status IN ('owed','sending','failed')), 0)::text AS owed,
                 count(*) FILTER (WHERE status = 'paid')::int AS prizes_paid
-           FROM $S.payouts`,
-        [],
+           FROM $S.payouts WHERE mint IS NOT DISTINCT FROM $1`,
+        [assetMint],
         cfg,
       ),
     ]);
     base.configured = true;
     const l = last[0];
+    const la = l ? assetFromDraw(l) : null;
     base.lastDraw = l
       ? {
           drawId: num(l.draw_id),
           winner: l.winner ?? null,
           prizeLamports: num(l.prize_lamports),
+          prizeRaw: rawStr(l.prize_lamports),
+          prizeSymbol: la.symbol,
+          prizeDecimals: la.decimals,
           status: l.status ?? null,
           signature: l.signature ?? null,
           ticketCount: num(l.ticket_count),
@@ -77,7 +120,9 @@ export default async function handler(req, res) {
     base.totals = {
       draws: totals[0].n,
       paidLamports: Number(paid[0].paid),
+      paidRaw: rawStr(paid[0].paid),
       owedLamports: Number(paid[0].owed),
+      owedRaw: rawStr(paid[0].owed),
       prizesPaid: paid[0].prizes_paid,
     };
   } catch (e) {
@@ -85,7 +130,15 @@ export default async function handler(req, res) {
     return send(res, 200, base, CACHE); // configured:false -> frontend falls back to demo
   }
   try {
-    base.poolLamports = await cachedPool(cfg);
+    if (asset) {
+      const { pool, sol } = await cachedPool(cfg, asset);
+      base.poolLamports = Number(pool);
+      base.poolRaw = rawStr(pool);
+      if (asset.kind === 'token' && sol !== null) {
+        base.solFeeBalanceLamports = Number(sol);
+        base.lowSol = sol < cfg.prize.solFeeReserveLamports;
+      }
+    }
   } catch (e) {
     console.error('[state] rpc error:', String(e?.message || e).slice(0, 200));
   }

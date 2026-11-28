@@ -431,6 +431,30 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
 @media(max-width:820px) { .santa-house { --gap:15px; aspect-ratio:640/360; } }
 @media(max-width:555px) { .santa-house { --gap:12px; border-radius:22px; } .house-sign { left:3%; font-size:.78rem; } .sign-sub { display:none; } .santa-say { max-width:80%; } .santa-bubble { padding:6px 10px 7px; } .scene-pause { min-height:44px; padding:4px 11px 4px 10px; font-size:.8rem; } }
 @media(prefers-reduced-motion:reduce) { .scene-pause { display:none; } }
+/* First-visit welcome: inserted by script after first paint, removed after it closes */
+.wl { position:fixed; inset:0; z-index:60; display:grid; place-items:center; padding:16px; overflow:hidden; pointer-events:none; }
+.wl.is-out, .wl.is-out .wl-card { pointer-events:none; }
+.wl-sky { position:absolute; inset:0; pointer-events:none; background:color-mix(in srgb,var(--snow) 55%,transparent); }
+.wl-sky i { position:absolute; top:-40px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:var(--snow); border:1px solid var(--edge); animation:wl-fall var(--d) linear var(--l) infinite; }
+.wl-sky i:nth-child(3n) { background:var(--cream); }
+.wl-sky svg { position:absolute; top:-50px; left:var(--x); width:var(--s); height:var(--s); animation:wl-fall var(--d) linear var(--l) infinite; }
+.wl.is-hidden .wl-sky > * { animation-play-state:paused; }
+/* Snow: constant fall, so linear (loop, exempt from the 300ms UI cap) */
+@keyframes wl-fall { to { transform:translate3d(var(--dx),calc(100lvh + 100px),0) rotate(var(--r)); } }
+.wl-card { position:relative; pointer-events:auto; max-height:100%; overflow:auto; width:min(100%,440px); padding:22px 24px 26px; border:1px solid #e1bfbd; border-radius:30px; background:var(--cream); color:var(--ink); text-align:center; outline:1.5px dashed #d9aaa9; outline-offset:-10px; box-shadow:0 16px 44px #5c35432b; opacity:0; }
+.wl-santa { display:block; width:84px; height:126px; margin:0 auto 6px; overflow:visible; }
+.wl-santa * { transform-box:view-box; }
+.wl .s-arm-f { animation:s-wave 1.4s var(--ease-in-out) 250ms 2 both; }
+.wl-card h2 { color:var(--berry-dark); font-size:clamp(1.9rem,7vw,2.6rem); font-weight:820; letter-spacing:-.045em; }
+.wl-card p { max-width:32ch; margin:10px auto 20px; font-size:1.02rem; line-height:1.42; }
+.wl-card .primary { min-width:min(100%,180px); }
+.wl-draws { list-style:none; margin:-6px auto 20px; padding:0; max-width:34ch; display:grid; gap:8px; text-align:left; font-size:.97rem; line-height:1.35; }
+.wl-draws li { display:grid; grid-template-columns:1fr; gap:1px; align-items:baseline; padding:9px 12px; border-radius:14px; background:var(--rose); }
+.wl-draws strong { color:var(--berry-dark); font-weight:760; white-space:nowrap; }
+.wl-draws .grand { background:var(--mint); }
+.wl-draws .grand strong { color:var(--pine); }
+@media(max-height:560px) { .wl-santa { display:none; } .wl-card { padding:16px 18px 18px; } .wl-draws { gap:4px; margin-bottom:12px; } .wl-draws li { padding:6px 10px; } }
+@media(prefers-reduced-motion:reduce) { .wl *, .wl *::after { animation:none !important; } }
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -2103,4 +2127,122 @@ a.payout-badge::after { content:''; position:absolute; inset:-8px -4px; }
   })();
 })();
 
+</script>
+<script>
+/* First-visit welcome. Plays once per browser (localStorage 'claudemas:welcomed', set when it closes;
+   without storage it shows once per page load). Add ?welcome=1 to the URL to force it for testing.
+   It is inserted after the first paint so the page's own content paints (and is the LCP) first. */
+(() => {
+  const KEY = 'claudemas:welcomed';
+  let force = false, seen = false;
+  try { force = new URLSearchParams(location.search).get('welcome') === '1'; } catch {}
+  try { seen = localStorage.getItem(KEY) === '1'; } catch {}
+  if (seen && !force) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+  function show() {
+    const root = document.createElement('div');
+    root.className = 'wl';
+    const sky = document.createElement('div');
+    sky.className = 'wl-sky';
+    sky.setAttribute('aria-hidden', 'true');
+    if (!reduce) {
+      const phone = innerWidth < 600;
+      const dots = phone ? 22 : 54, big = phone ? 4 : 6;
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      let html = '';
+      for (let i = 0; i < dots + big; i++) {
+        const d = i < dots ? rnd(7, 13) : rnd(10, 16);
+        const v = `--x:${rnd(-2, 100).toFixed(1)}%;--d:${d.toFixed(1)}s;--l:-${rnd(0, d).toFixed(1)}s;--dx:${rnd(-60, 60).toFixed(0)}px;`;
+        html += i < dots
+          ? `<i style="${v}--s:${rnd(4, 10).toFixed(1)}px;--r:0deg"></i>`
+          : `<svg viewBox="0 0 64 64" style="${v}--s:${rnd(24, 38).toFixed(0)}px;--r:${rnd(-160, 160).toFixed(0)}deg"><use href="#pl-snow"/></svg>`;
+      }
+      sky.innerHTML = html;
+    }
+    const card = document.createElement('div');
+    card.className = 'wl-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'false');
+    card.setAttribute('aria-labelledby', 'wl-title');
+    card.innerHTML = '<h2 id="wl-title">Merry Claudemas!</h2>'
+      + '<p>Pull up a chair by the fire. Hold 500,000 tokens and your wallet gets a ticket automatically.</p>'
+      + '<ul class="wl-draws">'
+      + '<li><strong>Every 10 minutes</strong><span>Santa Claude draws a winner, who gets 20% of the pool</span></li>'
+      + '<li><strong>Every midnight</strong><span>The daily draw</span></li>'
+      + '<li class="grand"><strong>Christmas Eve</strong><span>The Grand Christmas Raffle, Dec 25 at 12:00 AM Manila time</span></li>'
+      + '</ul><button type="button" class="primary">Come in</button>';
+    const santa = document.querySelector('#santa svg');
+    if (santa) {
+      const s = santa.cloneNode(true);
+      s.setAttribute('class', 'wl-santa');
+      card.prepend(s);
+    }
+    root.append(sky, card);
+    document.body.append(root);
+    // Seen as soon as it appears, so a quick reload or navigation doesn't show it again.
+    try { localStorage.setItem(KEY, '1'); } catch {}
+    const btn = card.querySelector('button');
+    // No automatic focus: the card is non-modal and closes on its own, so it must not move keyboard or
+    // screen-reader focus. Escape, the button, or a click anywhere closes it.
+
+    let timer = 0, left = 3500, startedAt = 0, closing = false, shown = false;
+    const arm = () => { clearTimeout(timer); startedAt = Date.now(); timer = setTimeout(close, left); };
+    const onVis = () => {
+      root.classList.toggle('is-hidden', document.hidden);
+      if (!shown || closing) return;
+      if (document.hidden) { clearTimeout(timer); left = Math.max(0, left - (Date.now() - startedAt)); }
+      else arm();
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const onFocus = (e) => { if (!root.contains(e.target)) close(); };
+
+    // Enter: card pops from 0.95 (modal range); the sky fades in. Reduced motion: a 150ms fade only.
+    const inCard = card.animate(reduce
+      ? [{ opacity: 0 }, { opacity: 1 }]
+      : [{ opacity: 0, transform: 'scale(0.95)' }, { opacity: 1, transform: 'none' }],
+      { duration: reduce ? 150 : 280, easing: EASE, fill: 'forwards' });
+    // 400ms: a full-screen decorative layer, softer than a UI fade
+    sky.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 150 : 400, easing: EASE, fill: 'backwards' });
+    inCard.finished.then(() => { if (!closing) { shown = true; if (!document.hidden) arm(); } }, () => {});
+
+    function close() {
+      if (closing) return;
+      closing = true;
+      clearTimeout(timer);
+      root.classList.add('is-out'); // never blocks the page once leaving
+      document.removeEventListener('pointerdown', onDown, { capture: true });
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('visibilitychange', onVis);
+      try { localStorage.setItem(KEY, '1'); } catch {}
+      if (root.contains(document.activeElement)) document.getElementById('content')?.focus({ preventScroll: true });
+      // Exit starts from wherever the enter is (interruptible), faster than the enter
+      const cs = getComputedStyle(card);
+      const from = { opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform };
+      inCard.cancel();
+      const out = card.animate(reduce
+        ? [{ opacity: from.opacity }, { opacity: 0 }]
+        : [from, { opacity: 0, transform: 'translateY(-16px) scale(0.98)' }],
+        { duration: reduce ? 150 : 200, easing: EASE, fill: 'forwards' });
+      // Exit faster than the 400ms enter
+      const fade = sky.animate([{ opacity: getComputedStyle(sky).opacity }, { opacity: 0 }],
+        { duration: reduce ? 150 : 240, easing: EASE, fill: 'forwards' });
+      Promise.all([out.finished, fade.finished]).catch(() => {}).then(() => root.remove());
+    }
+
+    btn.addEventListener('click', close);
+    // Close on any press anywhere, without preventDefault, so the visitor's click still reaches the page.
+    const onDown = () => close();
+    document.addEventListener('pointerdown', onDown, { capture: true, once: true });
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('visibilitychange', onVis);
+    onVis();
+  }
+
+  const start = () => requestAnimationFrame(() => requestAnimationFrame(show));
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+})();
 </script></body></html>

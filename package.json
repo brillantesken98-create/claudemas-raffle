@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
@@ -15,5 +15,10 @@
     "@solana/web3.js": "1.99.0",
     "@upstash/qstash": "2.13.0",
     "bs58": "6.0.0"
+  },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "11.1.1"
+    }
   }
 }

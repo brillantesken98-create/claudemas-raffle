@@ -311,10 +311,22 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 /* Caption: sits just above the drum; in a short scene it becomes a banner across the top wall, beside the pause button. */
 .caption { position: absolute; right: calc(var(--u) * 8); bottom: calc(var(--u) * 238); max-width: min(82%,340px); pointer-events: none; }
 .caption-bubble { position: relative; padding: 7px 12px 8px; border-radius: 14px; background: var(--snow); border: var(--line-w) solid var(--line); color: var(--ink); font-size: clamp(.82rem,1.3vw,1.02rem); font-weight: 750; line-height: 1.3; opacity: 0; transform: translateY(4px) scale(.96); transform-origin: 85% 100%; transition: opacity 200ms var(--ease-out),transform 200ms var(--ease-out); }
+.fund-sign { position: absolute; right: calc(var(--u) * 40); bottom: calc(var(--u) * 174); display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; margin: 0; padding: 6px 13px 7px 9px; background: var(--cream); border: var(--line-w) solid var(--line); border-radius: 14px; box-shadow: var(--edge-sm); color: var(--ink); line-height: 1.15; white-space: nowrap; pointer-events: none; }
+.fund-sign svg { grid-row: 1 / span 2; width: 34px; height: 34px; }
+.fund-sign .fs-label { font-size: 13px; font-weight: 800; color: var(--berry-dark); }
+.fund-sign .fs-amount { font-size: clamp(1.05rem,1.7vw,1.45rem); font-weight: 900; font-variant-numeric: tabular-nums; }
 .caption-bubble[data-show=true] { opacity: 1; transform: none; }
 .caption-tail { position: absolute; right: calc(var(--u) * 32); bottom: -8.5px; width: 12px; height: 12px; border-radius: 2px; background: var(--snow); border: solid var(--line); border-width: 0 var(--line-w) var(--line-w) 0; transform: rotate(45deg); }
 .caption-text { position: relative; }
+@container (max-width: 520px) {
+  .fund-sign { grid-template-columns: auto; left: 8px; right: auto; top: 46px; bottom: auto; padding: 4px 10px 5px; border-radius: 12px; }
+  .fund-sign svg, .fund-sign .fs-when { display: none; }
+  .fund-sign .fs-amount { font-size: 1rem; }
+}
 @container (max-height: 300px) {
+  .fund-sign { display: flex; align-items: baseline; gap: 6px; left: auto; right: 8px; top: 58px; bottom: auto; padding: 3px 9px 4px; border-radius: 11px; }
+  .fund-sign svg, .fund-sign .fs-when { display: none; }
+  .fund-sign .fs-amount { font-size: .95rem; }
   .house-sign { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
   .caption { left: 8px; right: 146px; top: 8px; bottom: auto; max-width: none; }
   .caption-bubble { width: fit-content; padding: 5px 10px 6px; font-size: .78rem; transform-origin: 0 0; }
@@ -597,7 +609,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 </div></header>
 <main class="stage" id="content" tabindex="-1"><div id="error-banner" role="alert" hidden></div>
 <section class="view draw-view" id="room" aria-labelledby="jackpot-title">
-  <figure class="scene" id="scene" aria-labelledby="house-sign"><svg class="house" viewBox="0 0 640 360" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="The draw room: a cosy cottage room with a fireplace and stockings, a decorated tree, wrapped presents, a desk with a long list, a snowy window and the brass ticket drum that spins for every draw." focusable="false">
+  <figure class="scene" id="scene" aria-labelledby="house-sign"><svg class="house" viewBox="0 0 640 360" preserveAspectRatio="xMaxYMax meet" role="img" aria-label="The draw room: a cosy cottage room with a fireplace and stockings, a decorated tree, wrapped presents, a desk with a long list, a Christmas fund sign on the wall, a snowy window and the brass ticket drum that spins for every draw." focusable="false">
 <defs><clipPath id="h-pane"><rect x="46" y="56" width="100" height="100" rx="6"/></clipPath><pattern id="h-paper" width="28" height="28" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="4" height="4" fill="#ffc7c1"/><rect x="19" y="19" width="4" height="4" fill="#ffc7c1"/></pattern><g id="h-flakes" class="h-snow"><circle cx="58" cy="62" r="2.4"/><circle cx="80" cy="90" r="2"/><circle cx="104" cy="70" r="2.6"/><circle cx="128" cy="100" r="2"/><circle cx="66" cy="122" r="2.4"/><circle cx="94" cy="142" r="2"/><circle cx="138" cy="130" r="2.6"/><circle cx="116" cy="152" r="2.2"/><circle cx="74" cy="78" r="1.6"/><circle cx="122" cy="64" r="1.8"/></g><path id="h-star" d="M0-9 2.4-2.4 9 0 2.4 2.4 0 9-2.4 2.4-9 0-2.4-2.4Z"/></defs>
 <rect x="-1400" y="-1400" width="3440" height="1700" class="h-rose"/><rect x="-1400" y="-1400" width="3440" height="1700" fill="url(#h-paper)"/>
 <rect x="-1400" y="236" width="3440" height="64" class="h-pink"/><path d="M-1400 236h3440" class="ol"/>
@@ -631,7 +643,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 <path d="M462 219h28v66q0 12-10 18l-8 6h-56q-10 0-10-7t10-7h46q4 0 4-6v-64q0-6-4-6Z" class="h-cream"/><rect x="452" y="213" width="46" height="11" rx="5.5" class="h-cream"/><path d="M469 246h14M469 256h14M469 266h11M469 276h14M420 309h34" fill="none" class="s-pink" stroke-width="2.5"/></g>
 <g class="o"><rect x="44" y="258" width="50" height="46" rx="4" class="h-pine"/><rect x="64" y="258" width="10" height="46" class="h-yellow o2"/><path d="M69 258q-14-16-20-7t20 7q14-16 20-7t-20 7Z" class="h-berry"/><rect x="100" y="274" width="40" height="30" rx="4" class="h-berry"/><rect x="116" y="274" width="8" height="30" class="h-cream o2"/><path d="M120 274q-10-12-15-5t15 5q10-12 15-5t-15 5Z" class="h-yellow"/><rect x="143" y="284" width="24" height="20" rx="3" class="h-yellow"/><path d="M155 285v18" fill="none" class="s-berry" stroke-width="4"/><rect x="143" y="284" width="24" height="20" rx="3" fill="none"/></g>
 <use href="#pl-wreath" x="197" y="40" width="82" height="82"/>
-<g class="o"><rect x="428" y="146" width="104" height="9" rx="3" class="h-wd"/><rect x="492" y="122" width="30" height="24" rx="3" class="h-berry"/><rect x="503" y="122" width="8" height="24" class="h-cream o2"/><path d="M507 122q-9-11-14-5t14 5q9-11 14-5t-14 5Z" class="h-pine"/></g><use href="#pl-gift" x="434" y="94" width="56" height="56"/>
+
 <g class="marks"><g transform="translate(404 112) scale(.7)"><use href="#h-star" class="o2 h-yellow"/></g><g transform="translate(326 126) scale(.55)"><use href="#h-star" class="o2 h-snow"/></g><g transform="translate(182 58) scale(.6)"><use href="#h-star" class="o2 h-yellow"/></g><g transform="translate(296 70) scale(.5)"><use href="#h-star" class="o2 h-snow"/></g><g transform="translate(22 214) scale(.6)"><use href="#h-star" class="o2 h-yellow"/></g></g>
 <g class="o"><path d="M572 298l19-48M616 298l-19-48" fill="none" stroke-width="12"/><path d="M572 298l19-48M616 298l-19-48" fill="none" class="s-wood" stroke-width="6"/><rect x="560" y="292" width="70" height="8" rx="4" class="h-wd"/>
 <g class="drum-turn"><circle cx="594" cy="244" r="36" class="h-yellow"/><circle cx="594" cy="244" r="26" class="h-cream"/>
@@ -644,6 +656,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 </svg>
 <svg class="bunting" aria-hidden="true" focusable="false"><defs><pattern id="bunting-run" width="180" height="46" patternUnits="userSpaceOnUse"><g stroke="#2a1215" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M13 9h34L30 40Z" fill="#e8423f"/><path d="M73 9h34L90 40Z" fill="#3fa34d"/><path d="M133 9h34l-17 31Z" fill="#f6c443"/><path d="M0 5q30 9 60 0t60 0 60 0" fill="none"/></g></pattern></defs><rect width="100%" height="46" fill="url(#bunting-run)"/></svg>
 <figcaption class="house-sign" id="house-sign">Merry Claudemas!</figcaption>
+<p class="fund-sign" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-gift"/></svg><span class="fs-label">Christmas fund<span class="fs-when"> · Dec 25</span></span><span class="fs-amount" id="fund-room">—</span></p>
 <div class="caption" id="scene-caption" aria-hidden="true"><div class="caption-bubble" data-show="false"><span class="caption-tail"></span><span class="caption-text" id="caption-text"></span></div></div>
 <p class="sr-only" id="scene-live" aria-live="polite"></p>
 <button type="button" class="scene-pause" id="scene-pause" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span><span class="pause-label">Pause scene</span></button>
@@ -1160,7 +1173,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     pool.classList.toggle('small-amount',pool.textContent.length > 5);
     pool.title = sol(state.poolSol);
     setText($('prize-now'),sol(state.nextPrizeSol));
-    if ($('fund-now')) setText($('fund-now'),sol(state.fundSol));
+    if ($('fund-now')) setText($('fund-now'),sol(state.fundSol)); if ($('fund-room')) setText($('fund-room'),sol(state.fundSol));
     setText($('next-time'),hour.format(state.closesAt) + ' PHT');
     $('next-time').dateTime = new Date(state.closesAt).toISOString();
     const me = next.holders.find(holder => holder.id === state.myWallet);
@@ -1823,7 +1836,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
     const tenPct = BigInt(Math.round((num(s.rules?.tenMinutePct) ?? 15) * 100));
     const share = pool === null ? null : pool * tenPct / 10000n, minPay = big(s.minPayoutRaw);
     const fundEl = $('fund-now');
-    if (fundEl) setText(fundEl,amountText(big(s.christmasFundRaw,s.christmasFundLamports ?? 0),asset));
+    if (fundEl) setText(fundEl,amountText(big(s.christmasFundRaw,s.christmasFundLamports ?? 0),asset)); if ($('fund-room')) setText($('fund-room'),fundEl ? fundEl.textContent : '—');
     const line = document.querySelector('#room .token-pool');
     if (s.prizeError) setText(line,'Prizes are paused while the prize token is checked.');
     else if (share !== null && minPay !== null && share < minPay) setText(line,'The next prize is below the ' + amountText(minPay,asset) + ' minimum, so the pool carries forward.');

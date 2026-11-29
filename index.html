@@ -319,16 +319,16 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 html.stream .top, html.stream footer.bar, html.stream .panel, html.stream .intro, html.stream .skip, html.stream .house-sign, html.stream .fund-sign, html.stream .caption, html.stream .scene-pause, html.stream .bunting { display: none !important; }
 html.stream .scene { position: fixed; inset: 0 0 0 40vw; z-index: 50; border: 0; border-left: var(--card-w) solid var(--line); border-radius: 0; box-shadow: none; }
 html.stream .scene .house { transform: scale(1.5); transform-origin: 100% 100%; }
-html.stream .stream-hud { position: fixed; inset: 0 60vw 0 0; z-index: 51; display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; gap: 2.4vh; padding: 4vh 2.6vw 3.4vh; background: var(--cream); color: var(--ink); }
+html.stream .stream-hud { position: fixed; inset: 0 60vw 0 0; z-index: 51; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto; gap: 2.4vh; padding: 4vh 2.6vw 3.4vh; background: var(--cream); color: var(--ink); }
 .stream-hud p, .stream-hud dl, .stream-hud dd { margin: 0; }
 .sh-top { display: flex; align-items: center; justify-content: space-between; gap: 1.2vw; }
 html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
 .sh-live { display: inline-flex; align-items: center; gap: .5em; padding: .3em .8em .34em .7em; border-radius: 999px; background: var(--berry-ui); color: var(--snow); border: var(--line-w) solid var(--line); box-shadow: var(--edge-sm); font-size: clamp(.95rem,1.25vw,1.6rem); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .sh-live i { width: .62em; height: .62em; border-radius: 50%; background: var(--snow); animation: sh-pulse 1.2s ease-in-out infinite alternate; }
 @keyframes sh-pulse { to { opacity: .25; } }
-.sh-center { display: grid; align-content: center; justify-items: start; gap: 1vh; min-height: 0; padding: 2.4vh 2vw; border: var(--card-w) solid var(--line); border-radius: 2vw; background: var(--yellow); box-shadow: var(--edge-lg); }
+.sh-center { display: grid; grid-template-columns: minmax(0,1fr); align-content: center; gap: 1vh; min-width: 0; min-height: 0; padding: 2.4vh 2vw; border: var(--card-w) solid var(--line); border-radius: 2vw; background: var(--yellow); box-shadow: var(--edge-lg); }
 .sh-kicker { font-size: clamp(1rem,1.7vw,2.2rem); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
-.sh-big { max-width: 100%; font-size: clamp(3rem,9vw,12rem); font-weight: 900; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sh-big { max-width: 100%; font-size: clamp(3rem,9vw,12rem); font-weight: 900; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .sh-sub { font-size: clamp(1rem,1.75vw,2.3rem); font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .sh-center[data-state=soon] .sh-big { color: var(--berry-dark); }
 .sh-center[data-state=drawing] { background: var(--butter); }
@@ -340,6 +340,7 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
 .sh-stats > div { min-width: 0; padding: 1.3vh 1.1vw 1.5vh; border: var(--line-w) solid var(--line); border-radius: 1.1vw; background: var(--snow); box-shadow: var(--edge-sm); }
 .sh-stats dt { font-size: clamp(.82rem,1vw,1.3rem); font-weight: 800; color: var(--berry-dark); }
 .sh-stats dd { font-size: clamp(1.1rem,1.9vw,2.5rem); font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sh-last { font-size: clamp(.95rem,1.4vw,1.85rem); }
 .sh-foot { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4vh 1vw; font-size: clamp(.9rem,1.15vw,1.5rem); font-weight: 750; }
 .sh-foot strong { font-size: clamp(1.1rem,1.7vw,2.2rem); font-weight: 900; }
 @media (prefers-reduced-motion: reduce) { html:not(.motion-ok) .sh-live i { animation: none; } }
@@ -2495,7 +2496,14 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
   const txt = el => (el && el.textContent ? el.textContent.trim() : '');
   const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
   const center = $('sh-center'), kicker = $('sh-kicker'), big = $('sh-big'), sub = $('sh-sub');
-  let hold = 'Hold the token to be in every draw', headline = '', wasFx = '';
+  let hold = 'Hold the token to be in every draw', headline = '', wasFx = '', showUntil = 0;
+  // Long names shrink to fit the card on one line.
+  function fit() {
+    big.style.fontSize = '';
+    if (big.scrollWidth > big.clientWidth + 1) big.style.fontSize = Math.floor(parseFloat(getComputedStyle(big).fontSize) * big.clientWidth / big.scrollWidth) + 'px';
+  }
+  const putBig = v => { if (big.textContent !== v || big.dataset.s !== center.dataset.state) { big.textContent = v; big.dataset.s = center.dataset.state; fit(); } };
+  addEventListener('resize', fit);
   fetch('/api/state', {headers:{accept:'application/json'}}).then(r => r.ok ? r.json() : null).then(s => {
     const n = Number(s && s.minTokens);
     if (Number.isFinite(n) && n > 0) hold = 'Hold ' + n.toLocaleString('en-US') + ' tokens to be in every draw';
@@ -2506,7 +2514,7 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
     // A stream must never show play-money demo results: until the page is on live data it only says "Connecting".
     if (!demoOk && document.documentElement.dataset.mode !== 'live') {
       center.dataset.state = 'idle';
-      put(kicker, 'Connecting'); put(big, '--:--'); put(sub, 'Waiting for the live draw');
+      put(kicker, 'Connecting'); putBig('--:--'); put(sub, 'Waiting for the live draw');
       for (const id of ['sh-pool','sh-prize','sh-fund','sh-last']) put($(id), '—');
       wasFx = ''; headline = '';
       return;
@@ -2518,23 +2526,24 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
     const last = txt($('latest-winner')).replace(/^Latest winner · /, ''), detail = txt($('latest-detail')).split(' · ')[0];
     put($('sh-last'), /pending/i.test(last) || !last ? '—' : last + (detail && /\d/.test(detail) ? ' · ' + detail : ''));
     const pose = fig.dataset.pose || '', fx = fig.dataset.fx || '', cap = txt($('caption-text'));
-    if (fx && !wasFx) headline = cap;
+    // The winner stays on the card for 15 seconds, longer than the room's own caption, so viewers can read it.
+    if (fx && !wasFx) { headline = cap; showUntil = Date.now() + 15000; }
     wasFx = fx;
-    if (fx) {
+    if (fx || (headline && Date.now() < showUntil && pose !== 'crank' && pose !== 'wait' && pose !== 'pull')) {
       const at = headline.indexOf(' wins');
       center.dataset.state = 'winner';
       put(kicker, 'Winner');
-      put(big, at > 0 ? headline.slice(0, at) : headline);
-      put(sub, cap !== headline && cap ? cap : at > 0 ? headline.slice(at + 1) : '');
+      putBig(at > 0 ? headline.slice(0, at) : headline);
+      put(sub, fx && cap !== headline && cap ? cap : at > 0 ? headline.slice(at + 1) : '');
     } else if (pose === 'crank' || pose === 'wait' || pose === 'pull') {
       center.dataset.state = 'drawing';
       put(kicker, 'Drawing now');
-      put(big, 'Picking a winner');
+      putBig('Picking a winner');
       put(sub, cap || 'The drum is spinning');
     } else {
       center.dataset.state = pose === 'wiggle' ? 'soon' : 'idle';
       put(kicker, 'Next draw in');
-      put(big, txt($('countdown')) || '--:--');
+      putBig(txt($('countdown')) || '--:--');
       put(sub, hold);
     }
   }

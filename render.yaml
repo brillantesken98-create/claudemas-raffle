@@ -58,6 +58,13 @@ services:
         value: "10"
       # The hourly draw was removed. HOURLY_ENABLED=true would draw an hourly winner again, without a prize share.
       # HOURLY_SHARE_PCT and CHRISTMAS_SHARE_PCT (old rules) are ignored: delete them from the dashboard if set.
+      # Hourly pump.fun creator-fee claim (lib/fees.js). It only works once the coin has fee sharing set up on
+      # pump.fun with the prize wallet as a recipient; it pays every recipient their fixed on-chain share.
+      # FEE_CLAIM_MIN_SOL: skip the claim while less than this is waiting (default 0.005). "false" turns it off.
+      - key: FEE_CLAIM_ENABLED
+        value: "true"
+      - key: FEE_CLAIM_MIN_SOL
+        value: "0.005"
       # The prize wallet's private key: the owner enters it in the dashboard; never commit or share it.
       - key: PRIZE_WALLET_SECRET
         sync: false

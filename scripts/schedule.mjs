@@ -1,4 +1,5 @@
-// Creates or updates the two QStash schedules: /api/draw every 10 minutes and /api/x-tick every 30 minutes.
+// Creates or updates the QStash schedules: /api/draw every 10 minutes, /api/x-tick every 30 minutes and
+// /api/claim-fees every hour.
 // Run manually (never on deploy):  node --env-file=.env.local scripts/schedule.mjs
 // Prints only each path and its schedule id.
 import { Client } from '@upstash/qstash';
@@ -15,6 +16,7 @@ const client = new Client({ token, ...(process.env.QSTASH_URL ? { baseUrl: proce
 const JOBS = [
   { path: '/api/draw', cron: '*/10 * * * *' },
   { path: '/api/x-tick', cron: '*/30 * * * *' }, // Santa Claude on X (does nothing until X_ENABLED=true)
+  { path: '/api/claim-fees', cron: '5 * * * *' }, // hourly pump.fun creator-fee claim (skips when little is waiting)
 ];
 
 try {

@@ -5,7 +5,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet', 'x-tick', 'x-admin'];
+const ROUTES = ['draw', 'state', 'winners', 'verify', 'wallet', 'x-tick', 'x-admin', 'claim-fees'];
 const root = fileURLToPath(new URL('.', import.meta.url));
 // A map without a prototype: /api/constructor or /api/valueOf must be "not found", never an inherited function.
 const handlers = Object.assign(

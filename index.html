@@ -315,6 +315,48 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 .fund-sign svg { grid-row: 1 / span 2; width: 34px; height: 34px; }
 .fund-sign .fs-label { font-size: 13px; font-weight: 800; color: var(--berry-dark); }
 .fund-sign .fs-amount { font-size: clamp(1.05rem,1.7vw,1.45rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+/* Draw clock and draw spotlight: the room's always-on countdown, and the takeover while a draw is happening. */
+.draw-clock { position: absolute; left: 50%; top: 12px; z-index: 2; transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: 8px; margin: 0; padding: 5px 15px 6px; background: var(--yellow); color: var(--ink); border: var(--line-w) solid var(--line); border-radius: 14px; box-shadow: var(--edge-sm); font-size: 13px; font-weight: 850; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+.draw-clock strong { font-size: clamp(1.15rem,2.4cqw,1.7rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+.spot { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 3cqh 3cqw; background: color-mix(in srgb,var(--ink) 62%,transparent); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.spot:not([data-state=""]) { opacity: 1; visibility: visible; transition: opacity 200ms ease; }
+.spot-in { display: grid; justify-items: center; gap: 1.6cqh; max-width: 94cqw; padding: 3cqh 5cqw 3.4cqh; background: var(--cream); color: var(--ink); border: var(--card-w) solid var(--line); border-radius: 24px; box-shadow: var(--edge-lg); text-align: center; }
+.spot p { margin: 0; }
+.spot-wheel { width: min(42cqh,38cqw); height: auto; overflow: visible; }
+.scene .spot-turn { transform-origin: 110px 110px; }
+.spot[data-state=drawing] .spot-turn { animation: s-spin 700ms linear infinite; }
+.spot-text { display: grid; justify-items: center; gap: .6cqh; min-width: 0; }
+.spot-kicker { font-size: clamp(.82rem,2.3cqw,1.5rem); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--berry-dark); }
+.spot-big { font-size: clamp(1.5rem,6.4cqw,4.6rem); font-weight: 900; line-height: 1.02; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.spot-sub { font-size: clamp(1rem,3.5cqw,2.5rem); font-weight: 900; line-height: 1.15; text-wrap: balance; }
+.spot-sub:empty { display: none; }
+.spot[data-state=count] { background: color-mix(in srgb,var(--ink) 34%,transparent); }
+.spot[data-state=count] .spot-wheel { display: none; }
+.spot[data-state=count] .spot-in { background: var(--yellow); padding-inline: 8cqw; }
+.spot[data-state=count] .spot-kicker { color: var(--ink); }
+.spot[data-state=count] .spot-big { font-size: clamp(3.4rem,30cqh,13rem); line-height: .9; }
+.spot[data-state=winner] .spot-in { background: var(--yellow); }
+.spot[data-state=winner] .spot-sub { color: var(--berry-dark); }
+.scene.is-still .spot-turn { animation: none; }
+@media (prefers-reduced-motion: reduce) { html:not(.motion-ok) .spot-turn { animation: none !important; } }
+@container (max-width: 520px) {
+  .draw-clock { left: 8px; top: 8px; transform: none; padding: 4px 11px 5px; border-radius: 12px; }
+  .house-sign { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+  .fund-sign { top: 50px; }
+}
+@container (max-height: 300px) {
+  .draw-clock { left: 8px; top: 8px; transform: none; padding: 3px 10px 4px; border-radius: 11px; }
+  .caption { top: 44px; }
+  .spot { padding: 6px; }
+  .spot-in { grid-auto-flow: column; align-items: center; gap: 4cqw; padding: 8px 14px; border-radius: 16px; text-align: left; }
+  .spot-text { justify-items: start; }
+  .spot-wheel { width: min(58cqh,24cqw); }
+  .spot-big { font-size: clamp(1.25rem,6.4cqw,2.2rem); }
+  .spot-sub { font-size: clamp(.95rem,4.4cqw,1.5rem); }
+  .spot[data-state=count] .spot-in { padding: 6px 22px; }
+  .spot[data-state=count] .spot-big { font-size: clamp(2.6rem,46cqh,6rem); }
+}
+html.stream .draw-clock { display: none !important; }
 /* Stream view (?stream=1): a broadcast layout for screen capture. The normal site never gets these rules. */
 html.stream .top, html.stream footer.bar, html.stream .panel, html.stream .intro, html.stream .skip, html.stream .house-sign, html.stream .fund-sign, html.stream .caption, html.stream .scene-pause, html.stream .bunting { display: none !important; }
 html.stream .scene { position: fixed; inset: 0 0 0 40vw; z-index: 50; border: 0; border-left: var(--card-w) solid var(--line); border-radius: 0; box-shadow: none; }
@@ -701,6 +743,13 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
 <div class="caption" id="scene-caption" aria-hidden="true"><div class="caption-bubble" data-show="false"><span class="caption-tail"></span><span class="caption-text" id="caption-text"></span></div></div>
 <p class="sr-only" id="scene-live" aria-live="polite"></p>
 <button type="button" class="scene-pause" id="scene-pause" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span><span class="pause-label">Pause scene</span></button>
+<p class="draw-clock" aria-hidden="true"><span>Next draw in</span><strong id="scene-clock">--:--</strong></p>
+<div class="spot" id="spot" data-state="" aria-hidden="true"><div class="spot-in">
+<svg class="spot-wheel" viewBox="0 0 220 244" focusable="false"><g stroke="#2a1215" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M68 234l36-116M152 234l-36-116" fill="none" stroke-width="17"/><path d="M68 234l36-116M152 234l-36-116" fill="none" stroke="#c7773f" stroke-width="8"/><rect x="38" y="224" width="144" height="15" rx="7.5" fill="#a5633a"/>
+<g class="spot-turn"><circle cx="110" cy="110" r="96" fill="#f6c443"/><circle cx="110" cy="110" r="71" fill="#fff8ea"/><g stroke-width="3.5"><rect x="70" y="118" width="30" height="17" rx="3" fill="#f29a9a" transform="rotate(-18 85 126)"/><rect x="118" y="126" width="30" height="17" rx="3" fill="#e8f7ec" transform="rotate(14 133 134)"/><rect x="92" y="142" width="30" height="17" rx="3" fill="#f6c443" transform="rotate(4 107 150)"/><rect x="122" y="80" width="30" height="17" rx="3" fill="#f29a9a" transform="rotate(30 137 88)"/><rect x="66" y="78" width="30" height="17" rx="3" fill="#ffffff" transform="rotate(-32 81 86)"/></g><path d="M110 39v142M39 110h142M60 60l100 100M160 60l-100 100" fill="none" stroke-width="5"/><g fill="#ffffff" stroke="none"><circle cx="110" cy="26" r="5.5"/><circle cx="194" cy="110" r="5.5"/><circle cx="110" cy="194" r="5.5"/><circle cx="26" cy="110" r="5.5"/><circle cx="169.4" cy="50.6" r="5.5"/><circle cx="169.4" cy="169.4" r="5.5"/><circle cx="50.6" cy="169.4" r="5.5"/><circle cx="50.6" cy="50.6" r="5.5"/></g><circle cx="110" cy="110" r="15" fill="#a5633a"/></g>
+<path d="M110 30l-15-24h30Z" fill="#e8423f"/></g></svg>
+<div class="spot-text"><p class="spot-kicker" id="spot-kicker"></p><p class="spot-big" id="spot-big"></p><p class="spot-sub" id="spot-sub"></p></div>
+</div></div>
 </figure>
 <div class="stream-hud" id="stream-hud" aria-hidden="true" hidden>
   <p class="sh-top"><span class="brand-word"><span class="bw-a">Merry</span> <span class="bw-b">Claudemas</span></span><span class="sh-live"><i></i>Live</span></p>
@@ -2479,6 +2528,48 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
 
   const start = () => requestAnimationFrame(() => requestAnimationFrame(play));
   if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+})();
+</script>
+<script>
+// Draw clock and spotlight. Like the stream view below, it only mirrors what the page already shows (the countdown,
+// the room's draw state and its caption), so it can never show a winner the raffle did not produce.
+(() => {
+  const fig = document.getElementById('scene'), spot = document.getElementById('spot');
+  if (!fig || !spot) return;
+  const $ = id => document.getElementById(id);
+  const txt = el => (el && el.textContent ? el.textContent.trim() : '');
+  const put = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+  const kicker = $('spot-kicker'), big = $('spot-big'), sub = $('spot-sub'), clock = $('scene-clock');
+  let headline = '', wasFx = '', showUntil = 0;
+  function sync() {
+    const count = txt($('countdown')), m = /^(\d+):(\d\d)$/.exec(count), left = m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    put(clock, count || '--:--');
+    const pose = fig.dataset.pose || '', fx = fig.dataset.fx || '', cap = txt($('caption-text'));
+    const drawing = pose === 'crank' || pose === 'wait' || pose === 'pull';
+    if (fx && !wasFx) { headline = cap; showUntil = Date.now() + 8000; }
+    wasFx = fx;
+    let state = '';
+    if (fx || (headline && Date.now() < showUntil && !drawing)) {
+      const at = headline.indexOf(' wins');
+      state = 'winner';
+      put(kicker, 'Winner');
+      put(big, at > 0 ? headline.slice(0, at) : headline);
+      put(sub, fx && cap !== headline && cap ? cap : at > 0 ? headline.slice(at + 1) : '');
+    } else if (drawing) {
+      state = 'drawing';
+      put(kicker, 'Drawing now');
+      put(big, 'Picking a winner');
+      put(sub, '');
+    } else if (left !== null && left >= 1 && left <= 10 && (pose === 'wiggle' || pose === '')) {
+      state = 'count';
+      put(kicker, 'Draw starts in');
+      put(big, String(left));
+      put(sub, '');
+    }
+    if (spot.dataset.state !== state) spot.dataset.state = state;
+  }
+  sync();
+  setInterval(sync, 200);
 })();
 </script>
 <script>

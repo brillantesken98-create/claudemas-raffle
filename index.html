@@ -2353,7 +2353,13 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
   (async () => {
     let s = null;
     if (location.protocol === 'http:' || location.protocol === 'https:') {
-      try { s = await getJSON('/api/state',6000); } catch { s = null; }
+      // On the real site a slow or failed first answer must never show the play-money demo in place of the live
+      // raffle: keep asking until the server answers. Anywhere else (a local copy) one failure means "no backend".
+      const real = /(^|\.)claudemasraffle\.fun$/i.test(location.hostname);
+      for (let tries = 0; ; tries++) {
+        try { s = await getJSON('/api/state',tries ? 12000 : 6000); break; }
+        catch { s = null; if (!real) break; await new Promise(r => setTimeout(r,Math.min(8000,1500 + tries * 1500))); }
+      }
     }
     if (s && s.configured === true) {
       try { startLive(s); return; }
@@ -2494,7 +2500,17 @@ html.stream .sh-top .brand-word { font-size: clamp(1.4rem,2.5vw,3.2rem); }
     const n = Number(s && s.minTokens);
     if (Number.isFinite(n) && n > 0) hold = 'Hold ' + n.toLocaleString('en-US') + ' tokens to be in every draw';
   }).catch(() => {});
+  let demoOk = false;
+  try { demoOk = new URLSearchParams(location.search).get('stream') === 'demo'; } catch { demoOk = false; }
   function sync() {
+    // A stream must never show play-money demo results: until the page is on live data it only says "Connecting".
+    if (!demoOk && document.documentElement.dataset.mode !== 'live') {
+      center.dataset.state = 'idle';
+      put(kicker, 'Connecting'); put(big, '--:--'); put(sub, 'Waiting for the live draw');
+      for (const id of ['sh-pool','sh-prize','sh-fund','sh-last']) put($(id), '—');
+      wasFx = ''; headline = '';
+      return;
+    }
     const amount = txt(document.querySelector('.jackpot [data-sol]')), unit = txt(document.querySelector('.jackpot .unit'));
     put($('sh-pool'), amount && amount !== '—' ? amount + ' ' + unit : '—');
     put($('sh-prize'), txt($('prize-now')) || '—');

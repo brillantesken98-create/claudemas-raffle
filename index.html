@@ -90,6 +90,13 @@ svg { flex: none; }
 .hdr-cloud svg { width: 132px; height: auto; fill: var(--snow); }
 .navline nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .navline nav button { position: relative; min-height: 44px; padding: 6px 15px; color: var(--ink); background: var(--snow); border: var(--line-w) solid var(--line); border-radius: 18px; box-shadow: var(--edge-sm); white-space: nowrap; font-size: .94rem; font-weight: 750; }
+.navline nav .x-follow { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 15px; color: var(--snow); background: var(--ink); border: var(--line-w) solid var(--line); border-radius: 18px; box-shadow: var(--edge-sm); white-space: nowrap; font-size: .94rem; font-weight: 800; text-decoration: none; transition: transform 100ms var(--ease-out),box-shadow 100ms var(--ease-out),background-color 150ms ease; }
+.navline nav .x-follow:active { transform: translateY(2px); box-shadow: var(--edge-press); }
+@media (hover: hover) and (pointer: fine) { .navline nav .x-follow:hover { background: var(--berry-dark); } }
+@media (prefers-reduced-motion: reduce) { .navline nav .x-follow { transition: none; } .navline nav .x-follow:active { transform: none; } }
+@media (max-width: 899px) { .navline nav .x-follow { padding-inline: 14px; font-size: .95rem; } .x-follow .xf-long { display: none; } }
+@media (max-width: 555px) { .navline nav .x-follow { min-height: 38px; min-width: 44px; justify-content: center; padding: 4px 12px; font-size: .95rem; } .navline nav .x-follow::after { content: ''; position: absolute; inset: -6px 0; } }
+@media (forced-colors: active) { .navline nav .x-follow { border-color: LinkText; } }
 .navline nav [aria-current=page] { background: var(--yellow); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 #ticket-count:not(:empty) { margin-left: 4px; font-size: .84em; }
 .balance { display: inline-flex; align-items: center; justify-content: center; gap: 7px; position: relative; min-height: 44px; padding: 6px 13px; border-radius: 18px; border: var(--line-w) solid var(--line); background: var(--mint); color: var(--ink); box-shadow: var(--edge-sm); font-size: .89rem; font-weight: 750; white-space: nowrap; }
@@ -585,7 +592,7 @@ dialog::backdrop { background: rgb(18 78 110 / .62); }
 <header class="top"><div class="navline">
   <a class="brand" data-view="room" href="#room" aria-label="Merry Claudemas · CLAUDEMAS RAFFLE home"><svg class="brand-holly" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-holly"/></svg><span class="brand-word"><span class="bw-a">Merry</span> <span class="bw-b">Claudemas</span></span><svg class="brand-bell" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#pl-bell"/></svg></a>
   <span class="hdr-cloud" aria-hidden="true"><svg viewBox="0 0 200 80" focusable="false"><path d="M0 50h30V30h40V10h70v20h30v20h30v30H0Z"/></svg></span>
-  <nav aria-label="Main navigation"><button type="button" data-view="room" aria-current="page">Draws</button><button type="button" data-view="winners">Winners</button><button type="button" data-view="tickets">My tickets<span id="ticket-count"></span></button></nav>
+  <nav aria-label="Main navigation"><button type="button" data-view="room" aria-current="page">Draws</button><button type="button" data-view="winners">Winners</button><button type="button" data-view="tickets">My tickets<span id="ticket-count"></span></button><a class="x-follow" href="https://x.com/claudemasraffle" target="_blank" rel="noopener noreferrer" aria-label="Follow on X: @claudemasraffle (opens in a new tab)"><span class="xf-long">Follow on&nbsp;</span>X</a></nav>
   <button class="balance" id="wallet-open" type="button" aria-haspopup="dialog">Demo wallet</button>
 </div></header>
 <main class="stage" id="content" tabindex="-1"><div id="error-banner" role="alert" hidden></div>
